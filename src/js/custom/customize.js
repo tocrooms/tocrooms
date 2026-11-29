@@ -114,17 +114,49 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const paletteContainer = document.getElementById("colorPalette");
-    if (paletteContainer && typeof PALETTE_COLORS !== "undefined") {
-        PALETTE_COLORS.forEach((hex) => {
-            const swatch = document.createElement("div");
-            swatch.className = "color-swatch";
-            swatch.style.backgroundColor = hex;
-            swatch.title = hex;
-            swatch.addEventListener("click", () => {
-                applyColorToPart(selectedPart, hex);
+    if (paletteContainer) {
+        if (typeof PALETTE_GROUPS !== "undefined") {
+            PALETTE_GROUPS.forEach((group) => {
+                const groupEl = document.createElement("div");
+                groupEl.className = "palette-group";
+
+                const titleEl = document.createElement("div");
+                titleEl.className = "palette-group-title";
+                titleEl.textContent = group.name;
+
+                const gridEl = document.createElement("div");
+                gridEl.className = "palette-group-grid";
+
+                group.colors.forEach((hex) => {
+                    const swatch = document.createElement("div");
+                    swatch.className = "color-swatch";
+                    swatch.style.backgroundColor = hex;
+                    swatch.title = hex;
+                    swatch.addEventListener("click", () => {
+                        applyColorToPart(selectedPart, hex);
+                    });
+                    gridEl.appendChild(swatch);
+                });
+
+                groupEl.appendChild(titleEl);
+                groupEl.appendChild(gridEl);
+                paletteContainer.appendChild(groupEl);
             });
-            paletteContainer.appendChild(swatch);
-        });
+        } else if (typeof PALETTE_COLORS !== "undefined") {
+            const gridEl = document.createElement("div");
+            gridEl.className = "palette-group-grid";
+            PALETTE_COLORS.forEach((hex) => {
+                const swatch = document.createElement("div");
+                swatch.className = "color-swatch";
+                swatch.style.backgroundColor = hex;
+                swatch.title = hex;
+                swatch.addEventListener("click", () => {
+                    applyColorToPart(selectedPart, hex);
+                });
+                gridEl.appendChild(swatch);
+            });
+            paletteContainer.appendChild(gridEl);
+        }
     }
 
     customColorInput.value = currentColors[selectedPart];

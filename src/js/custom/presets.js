@@ -1,43 +1,43 @@
 const PRESETS = {
     "Classic Guy": {
         head: "#f5cd30",
-        torso: "#fffbd6",
+        torso: "#fff8e1",
         leftArm: "#f5cd30",
         rightArm: "#f5cd30",
-        leftLeg: "#fb974b",
-        rightLeg: "#fb974b"
+        leftLeg: "#ff8a65",
+        rightLeg: "#ff8a65"
     },
-    "Guest": {
+    "Guest 1": {
         head: "#ffe0bd",
-        torso: "#3366cc",
+        torso: "#1976d2",
         leftArm: "#ffe0bd",
         rightArm: "#ffe0bd",
-        leftLeg: "#2b2b2b",
-        rightLeg: "#2b2b2b"
+        leftLeg: "#263238",
+        rightLeg: "#263238"
     },
     "Guest 2": {
         head: "#b49b7f",
-        torso: "#3366cc",
+        torso: "#1976d2",
         leftArm: "#b49b7f",
         rightArm: "#b49b7f",
-        leftLeg: "#2b2b2b",
-        rightLeg: "#2b2b2b"
+        leftLeg: "#263238",
+        rightLeg: "#263238"
     },
     "Guest 3": {
         head: "#6d4c41",
-        torso: "#3366cc",
+        torso: "#1976d2",
         leftArm: "#6d4c41",
         rightArm: "#6d4c41",
-        leftLeg: "#2b2b2b",
-        rightLeg: "#2b2b2b"
+        leftLeg: "#263238",
+        rightLeg: "#263238"
     },
     "Guest 4": {
         head: "#4e342e",
-        torso: "#3366cc",
+        torso: "#1976d2",
         leftArm: "#4e342e",
         rightArm: "#4e342e",
-        leftLeg: "#2b2b2b",
-        rightLeg: "#2b2b2b"
+        leftLeg: "#263238",
+        rightLeg: "#263238"
     },
     "Emo Guy": {
         head: "#e0ac69",
@@ -144,7 +144,7 @@ const PRESETS = {
         rightLeg: "#000000"
     },
     "Ice Guy": {
-        head: "#e0f7fa",
+        head: "#b2ebf2",
         torso: "#0288d1",
         leftArm: "#80d8ff",
         rightArm: "#80d8ff",
