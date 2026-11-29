@@ -4,16 +4,39 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!countEl || !listEl) return;
 
     const LOBBY_HOST_ID = "tocrooms-global-lobby-v1";
-    const ROOM_IDS = ["plane", "obby1", "obby2", "obby3", "gravitytest"];
-    const myPeerKey = "user_" + Math.random().toString(36).slice(2, 10);
-    const myUsername = localStorage.getItem("tocrooms_anon_id") || "Guest";
+    const ROOM_IDS = ["plane", "mountain", "park", "obbytower", "obby1", "obby2", "obby3", "gravitytest"];
+
+    function getPeerKey() {
+        let key = localStorage.getItem("tocrooms_peer_key");
+        if (!key) {
+            key = "user_" + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem("tocrooms_peer_key", key);
+        }
+        return key;
+    }
+
+    function getUsername() {
+        return localStorage.getItem("tocrooms_anon_id") || "Guest";
+    }
+
+    const myPeerKey = getPeerKey();
     const onlineUsers = new Map();
     const roomPlayersMap = new Map();
 
+    function getCurrentLocation() {
+        const username = getUsername();
+        for (const [roomId, players] of roomPlayersMap.entries()) {
+            if (Array.isArray(players) && players.includes(username)) {
+                return roomId;
+            }
+        }
+        return "Home";
+    }
+
     function touchSelf() {
         onlineUsers.set(myPeerKey, {
-            username: myUsername,
-            location: "Home",
+            username: getUsername(),
+            location: getCurrentLocation(),
             lastSeen: Date.now()
         });
     }
@@ -29,27 +52,38 @@ document.addEventListener("DOMContentLoaded", () => {
     function renderList() {
         touchSelf();
         const now = Date.now();
+
         onlineUsers.forEach((info, id) => {
-            if (id !== myPeerKey && now - (info.lastSeen || 0) > 8000) {
+            if (id !== myPeerKey && now - (info.lastSeen || 0) > 10000) {
                 onlineUsers.delete(id);
             }
         });
 
         const merged = [];
+        const roomPlayerNames = new Set();
+
         roomPlayersMap.forEach((players, roomId) => {
+            if (!Array.isArray(players)) return;
             players.forEach((name) => {
+                const cleanName = name || "Guest";
+                roomPlayerNames.add(cleanName);
                 merged.push({
-                    username: name || "Guest",
+                    username: cleanName,
                     location: roomId
                 });
             });
         });
 
-        const mapUsernames = new Set(merged.map((m) => m.username));
         onlineUsers.forEach((info, id) => {
-            if (id === myPeerKey && mapUsernames.has(info.username)) return;
+            const username = info.username || "Guest";
+            if (roomPlayerNames.has(username) && info.location !== "Home") {
+                return;
+            }
+            if (id === myPeerKey && roomPlayerNames.has(username)) {
+                return;
+            }
             merged.push({
-                username: info.username || "Guest",
+                username,
                 location: info.location || "Home"
             });
         });
@@ -70,9 +104,14 @@ document.addEventListener("DOMContentLoaded", () => {
         listEl.innerHTML = "";
         merged.forEach((user) => {
             const li = document.createElement("li");
-            const statusText = user.location && user.location !== "Home"
-                ? ` — Playing ${user.location}`
-                : " — Online";
+            const loc = user.location || "Home";
+            const isRoom = ROOM_IDS.includes(loc);
+            const statusText = isRoom
+                ? ` — Playing ${loc}`
+                : loc !== "Home"
+                    ? ` — In ${loc}`
+                    : " — Online";
+
             li.innerHTML = `<strong>${escapeHtml(user.username)}</strong><span class="online-status">${escapeHtml(statusText)}</span>`;
             listEl.appendChild(li);
         });
@@ -106,7 +145,7 @@ document.addEventListener("DOMContentLoaded", () => {
         };
         clientConns.forEach((conn) => {
             if (conn && conn.open) {
-                conn.send(payload);
+                try { conn.send(payload); } catch (e) {}
             }
         });
     }
@@ -114,13 +153,14 @@ document.addEventListener("DOMContentLoaded", () => {
     function mergeUsers(usersArray) {
         if (!Array.isArray(usersArray)) return;
         usersArray.forEach((u) => {
-            if (!u || !u.id) return;
+            if (!u || !u.id || u.id === myPeerKey) return;
             onlineUsers.set(u.id, {
                 username: u.username || "Guest",
                 location: u.location || "Home",
                 lastSeen: Date.now()
             });
         });
+        touchSelf();
         renderList();
     }
 
@@ -128,10 +168,12 @@ document.addEventListener("DOMContentLoaded", () => {
         clientConns.add(conn);
 
         conn.on("open", () => {
-            conn.send({
-                type: "lobby_roster",
-                users: getRosterArray()
-            });
+            try {
+                conn.send({
+                    type: "lobby_roster",
+                    users: getRosterArray()
+                });
+            } catch (e) {}
         });
 
         conn.on("data", (data) => {
@@ -139,6 +181,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (data.type === "lobby_heartbeat" || data.type === "lobby_hello") {
                 const userId = data.id || conn.peer;
+                if (!userId || userId === myPeerKey) return;
+
                 onlineUsers.set(userId, {
                     username: data.username || "Guest",
                     location: data.location || "Home",
@@ -148,7 +192,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 broadcastRoster();
             } else if (data.type === "lobby_leave") {
                 const userId = data.id || conn.peer;
-                if (userId !== myPeerKey) {
+                if (userId && userId !== myPeerKey) {
                     onlineUsers.delete(userId);
                 }
                 renderList();
@@ -182,12 +226,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
             conn.on("open", () => {
                 touchSelf();
-                conn.send({
-                    type: "lobby_hello",
-                    id: myPeerKey,
-                    username: myUsername,
-                    location: "Home"
-                });
+                try {
+                    conn.send({
+                        type: "lobby_hello",
+                        id: myPeerKey,
+                        username: getUsername(),
+                        location: getCurrentLocation()
+                    });
+                } catch (e) {}
             });
 
             conn.on("data", (data) => {
@@ -231,6 +277,7 @@ document.addEventListener("DOMContentLoaded", () => {
             isLobbyHost = true;
             touchSelf();
             renderList();
+            broadcastRoster();
         });
 
         host.on("connection", (conn) => {
@@ -259,12 +306,14 @@ document.addEventListener("DOMContentLoaded", () => {
         if (isLobbyHost) {
             broadcastRoster();
         } else if (hostConn && hostConn.open) {
-            hostConn.send({
-                type: "lobby_heartbeat",
-                id: myPeerKey,
-                username: myUsername,
-                location: "Home"
-            });
+            try {
+                hostConn.send({
+                    type: "lobby_heartbeat",
+                    id: myPeerKey,
+                    username: getUsername(),
+                    location: getCurrentLocation()
+                });
+            } catch (e) {}
         }
         renderList();
     }, 1500);
@@ -278,7 +327,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const existing = roomConns.get(roomId);
         if (existing && existing.open) {
-            existing.send({ type: "get_player_count", roomId });
+            try {
+                existing.send({ type: "get_player_count", roomId });
+            } catch (e) {}
             return;
         }
 
@@ -287,7 +338,9 @@ document.addEventListener("DOMContentLoaded", () => {
         roomConns.set(roomId, conn);
 
         conn.on("open", () => {
-            conn.send({ type: "get_player_count", roomId });
+            try {
+                conn.send({ type: "get_player_count", roomId });
+            } catch (e) {}
         });
 
         conn.on("data", (data) => {
@@ -328,24 +381,43 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    window.addEventListener("storage", (e) => {
+        if (e.key === "tocrooms_anon_id") {
+            touchSelf();
+            renderList();
+            if (isLobbyHost) {
+                broadcastRoster();
+            } else if (hostConn && hostConn.open) {
+                try {
+                    hostConn.send({
+                        type: "lobby_heartbeat",
+                        id: myPeerKey,
+                        username: getUsername(),
+                        location: getCurrentLocation()
+                    });
+                } catch (err) {}
+            }
+        }
+    });
+
     initLobby();
 
     window.addEventListener("beforeunload", () => {
-        if (hostConn && hostConn.open) {
-            try {
-                hostConn.send({ type: "lobby_leave", id: myPeerKey });
-            } catch (e) {}
+        if (reconnectTimer) {
+            clearTimeout(reconnectTimer);
+            reconnectTimer = null;
         }
         clientConns.forEach((conn) => {
-            try {
-                if (conn.open) conn.send({ type: "lobby_leave", id: myPeerKey });
-                conn.close();
-            } catch (e) {}
+            try { conn.close(); } catch (e) {}
         });
         roomConns.forEach((conn) => {
             try { conn.close(); } catch (e) {}
         });
-        if (lobbyPeer && !lobbyPeer.destroyed) lobbyPeer.destroy();
-        if (roomCheckerPeer && !roomCheckerPeer.destroyed) roomCheckerPeer.destroy();
+        if (lobbyPeer && !lobbyPeer.destroyed) {
+            try { lobbyPeer.destroy(); } catch (e) {}
+        }
+        if (roomCheckerPeer && !roomCheckerPeer.destroyed) {
+            try { roomCheckerPeer.destroy(); } catch (e) {}
+        }
     });
 });

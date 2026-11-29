@@ -1,14 +1,56 @@
 function createQuickChat(localPlayer, multiplayer) {
-    const phrases = [
-    "Hi", "Hello", "Yes", "No",
-    "Follow me", "Wow", "How?", "???",
-    "Wait", "Nice", "Look", "Help", "Bye",
-    "Thanks!", "Sorry", "No problem", "GG",
-    "Come here", "Stop!", "Watch out!", "Behind you",
-    "Ready?", "Let's go!", "I don't know", "Maybe",
-    "Awesome!", "What?!", "Why?", "One sec",
-    "Good luck", "Welcome"
-    ];
+    const phrases = {
+        greetings: [
+            "Hi", "Hello", "Hey", "Yo!", "Welcome", "Welcome back", 
+            "Bye", "See ya", "Later!", "Good luck", "Have fun", 
+            "GG", "Well played", "Good game", "Nice try"
+        ],
+        questions: [
+            "How?", "Why?", "What?!", "Where?", "When?", "Who?", 
+            "Ready?", "Need help?", "What's next?", "Are you sure?", 
+            "Can you help?", "Any ideas?", "Got a plan?", "Where to?", "What happened?"
+        ],
+        answers: [
+            "Yes", "No", "Ok", "Maybe", "I don't know", "No problem", 
+            "You're welcome", "Thanks!", "Thank you", "Sorry", "Not yet", 
+            "Almost", "Done!", "Got it", "Understood", "Never mind", "Forget it"
+        ],
+        certainty: [
+            "Definitely", "For sure", "100%", "Of course", "No way", 
+            "Doubt it", "Trust me", "Exactly", "True", "False", 
+            "I think so", "I don't think so", "Probably", "Impossible", "Without a doubt"
+        ],
+        commands: [
+            "Follow me", "Wait", "Look", "Help", "Come here", "Stop!", 
+            "Let's go!", "One sec", "Hold on", "Go ahead", "Stay here", 
+            "Run!", "Hide!", "Jump!", "Hurry up!", "Slow down", "Back up", "Spread out"
+        ],
+        strategy: [
+            "Attack!", "Defend!", "Retreat!", "Push!", "Fall back!", 
+            "Cover me", "Flank them", "Stick together", "Split up", 
+            "Hold the line", "Focus!", "Wait for me", "I'll lead", "Group up"
+        ],
+        directions: [
+            "Left", "Right", "Up", "Down", "Front", "Behind", 
+            "Inside", "Outside", "Over here", "Over there", "North", "South", "East", "West"
+        ],
+        alerts: [
+            "Watch out!", "Behind you", "Careful!", "Incoming!", "Danger!", 
+            "Trap!", "Ambush!", "All clear", "Enemy spotted", "They're coming", "Look up!"
+        ],
+        status: [
+            "On my way", "I'm ready", "Not ready", "I'm hit", "Low health", 
+            "Need healing", "Out of ammo", "I'm stuck", "Lagging!", "AFK / BRB", "I'm back"
+        ],
+        reactions: [
+            "Wow", "???", "Nice", "Awesome!", "Cool", "Oops", "My bad", 
+            "Haha", "LOL", "Noooo!", "Finally!", "What a save!", "Unbelievable!", "Yikes", "Let's gooo!"
+        ],
+        praise: [
+            "Great job!", "Amazing!", "You're awesome", "Good work", 
+            "Nice shot!", "Clutch!", "Legend!", "We did it!", "Teamwork!"
+        ],
+    };
 
     const container = document.createElement("div");
     container.id = "chatSystem";
@@ -71,7 +113,6 @@ function createQuickChat(localPlayer, multiplayer) {
         ev.stopPropagation();
         toggleMenu();
     });
-
     container.appendChild(menu);
     container.appendChild(toggleBtn);
 
@@ -103,6 +144,5 @@ function createQuickChat(localPlayer, multiplayer) {
         },
         true
     );
-
     return { toggleMenu, sendPhrase: sendMessage, sendMessage };
 }
