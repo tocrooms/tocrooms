@@ -6,12 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TocRooms - Maps</title>
     <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/maps.css">
 </head>
 
 <body>
     <div class="site">
         <div class="header">
-            <div class="brand-art">TocRooms<small>BETA 1</small></div>
+            <div class="brand-art">TocRooms<small data-game-version></small></div>
         </div>
 
         <nav class="nav">
@@ -21,95 +22,143 @@
             <a href="news.html">News</a>
             <a href="info.html">Info</a>
         </nav>
-        <main>
-            <h1>Browse Maps</h1>
-            <p>Explore places built by the TocRooms community.</p>
 
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="maps/mountain.html">Mountain</a>
-                        <span class="player-count-badge" data-room-count="plane">(0 players)</span>
-                    </h2>
+        <main>
+            <div class="maps-header-bar">
+                <div>
+                    <h1>Browse Maps</h1>
+                    <p class="maps-subtitle">Explore places built by the TocRooms community.</p>
+                </div>
+
+                <div class="maps-search-box">
+                    <label for="mapSearchInput" class="maps-search-label">Search:</label>
+                    <input type="search" id="mapSearchInput" class="maps-search-input" placeholder="Search maps..." autocomplete="off">
+                    <button type="button" id="clearMapSearchBtn" class="maps-clear-btn">Clear</button>
+                </div>
+            </div>
+
+            <div class="card-grid" id="mapsGrid">
+                <div class="place-card" data-map-name="mountain" data-map-desc="a simple green flat terrain" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="mountain"></div>
+                    <div class="map-title-row">
+                        <h2><a href="maps/mountain.html">Mountain</a></h2>
+                        <span class="map-release-date"> Realease: Nov 25, 2026 <br> Update:ㅤ Nov 29, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
+                        <span class="player-count-badge" data-room-count="mountain">(0 players)</span>
+                    </div>
                     <p>A simple green flat terrain</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/mountain.html">Play Map</a></h3>
                 </div>
-            </div>
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="maps/obbytower.html">Obby Tower</a>
-                        <span class="player-count-badge" data-room-count="plane">(0 players)</span>
-                    </h2>
+
+                <div class="place-card" data-map-name="obby tower" data-map-desc="a simple green flat terrain" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="obbytower"></div>
+                    <div class="map-title-row">
+                        <h2><a href="maps/obbytower.html">Obby Tower</a></h2>
+                        <span class="map-release-date"> Realease: Nov 25, 2026 <br> Update:ㅤ Nov 28, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
+                        <span class="player-count-badge" data-room-count="obbytower">(0 players)</span>
+                    </div>
                     <p>A simple green flat terrain</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/obbytower.html">Play Map</a></h3>
                 </div>
-            </div>
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="basemaps/obby1.html">Obby 1</a>
+
+                <div class="place-card" data-map-name="the best park" data-map-desc="a simple green flat terrain" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="thebestpark"></div>
+                    <div class="map-title-row">
+                        <h2><a href="maps/thebestpark.html">The Best Park</a></h2>
+                        <span class="map-release-date"> Realease: Nov 29, 2026 <br> Update:ㅤ Nov 29, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
+                        <span class="player-count-badge" data-room-count="thebestpark">(0 players)</span>
+                    </div>
+                    <p>A simple green flat terrain</p>
+                    <h3 class="meta">By Hecctor · <a href="basemaps/thebestpark.html">Play Map</a></h3>
+                </div>
+
+                <div class="place-card" data-map-name="obby 1" data-map-desc="a simple obby" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="obby1"></div>
+                    <div class="map-title-row">
+                        <h2><a href="basemaps/obby1.html">Obby 1</a></h2>
+                        <span class="map-release-date"> Realease: Nov 24, 2026 <br> Update:ㅤ Nov 25, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
                         <span class="player-count-badge" data-room-count="obby1">(0 players)</span>
-                    </h2>
+                    </div>
                     <p>A simple obby</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/obby1.html">Play Map</a></h3>
                 </div>
-            </div>
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="basemaps/obby2.html">Obby 2</a>
+
+                <div class="place-card" data-map-name="obby 2" data-map-desc="a simple obby but better" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="obby2"></div>
+                    <div class="map-title-row">
+                        <h2><a href="basemaps/obby2.html">Obby 2</a></h2>
+                        <span class="map-release-date"> Realease: Nov 24, 2026 <br> Update:ㅤ Nov 24, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
                         <span class="player-count-badge" data-room-count="obby2">(0 players)</span>
-                    </h2>
+                    </div>
                     <p>A simple obby but better</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/obby2.html">Play Map</a></h3>
                 </div>
-            </div>
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="basemaps/obby3.html">Obby 3</a>
+
+                <div class="place-card" data-map-name="obby 3" data-map-desc="a simple obby but have evil lava" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="obby3"></div>
+                    <div class="map-title-row">
+                        <h2><a href="basemaps/obby3.html">Obby 3</a></h2>
+                        <span class="map-release-date"> Realease: Nov 25, 2026 <br> Update:ㅤ Nov 27, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
                         <span class="player-count-badge" data-room-count="obby3">(0 players)</span>
-                    </h2>
+                    </div>
                     <p>A simple obby but have evil lava</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/obby3.html">Play Map</a></h3>
                 </div>
-            </div>
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="basemaps/gravitytest.html">Gravity Test</a>
+
+                <div class="place-card" data-map-name="gravity test" data-map-desc="gravity test" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="gravitytest"></div>
+                    <div class="map-title-row">
+                        <h2><a href="basemaps/gravitytest.html">Gravity Test</a></h2>
+                        <span class="map-release-date"> Realease: Nov 23, 2026 <br> Update:ㅤ Nov 23, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
                         <span class="player-count-badge" data-room-count="gravitytest">(0 players)</span>
-                    </h2>
+                    </div>
                     <p>Gravity Test</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/gravitytest.html">Play Map</a></h3>
                 </div>
-            </div>
-            <div class="card-grid">
-                <div class="place-card">
-                    <div class="place-preview"></div>
-                    <h2>
-                        <a href="maps/plane.html">Plane</a>
+
+                <div class="place-card" data-map-name="plane" data-map-desc="a simple green flat terrain" data-map-author="hecctor">
+                    <div class="place-preview" data-map-key="plane"></div>
+                    <div class="map-title-row">
+                        <h2><a href="maps/plane.html">Plane</a></h2>
+                        <span class="map-release-date"> Realease: Nov 23, 2026 <br> Update:ㅤ Nov 23, 2026</span>
+                    </div>
+                    <div class="map-meta-line">
                         <span class="player-count-badge" data-room-count="plane">(0 players)</span>
-                    </h2>
+                    </div>
                     <p>A simple green flat terrain</p>
                     <h3 class="meta">By Hecctor · <a href="basemaps/plane.html">Play Map</a></h3>
                 </div>
             </div>
+
+            <div id="mapSearchEmpty" class="map-search-empty" style="display: none;">
+                No maps found matching your search.
+            </div>
         </main>
+
         <footer>
-            <a href="index.html">Home</a> |
+            <a href="../../index.html">Home</a> |
             <a href="info.html">About TocRooms</a> |
             <a href="news.html">News</a>
         </footer>
     </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="../js/map-counts.js"></script>
+    <script src="../js/main/map-counts.js"></script>
+    <script src="../js/config/search.js"></script>
+    <script src="../js/config/version.js"></script>
 </body>
 </html>
