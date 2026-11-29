@@ -2,62 +2,134 @@ function createLavaMountainMap(scene) {
     const group = new THREE.Group();
 
     const greenMat = new THREE.MeshLambertMaterial({ color: 0x2e8b2e });
+    const darkGreenMat = new THREE.MeshLambertMaterial({ color: 0x226b22 });
     const wallMat = new THREE.MeshLambertMaterial({ color: 0x5c5c5c });
     const trimMat = new THREE.MeshLambertMaterial({ color: 0x454545 });
     const coverMat = new THREE.MeshLambertMaterial({ color: 0x8a8a8a });
     const coverTopMat = new THREE.MeshLambertMaterial({ color: 0xa3a3a3 });
+    const coverTrimMat = new THREE.MeshLambertMaterial({ color: 0x666666 });
     const goalMat = new THREE.MeshLambertMaterial({ color: 0xf5d033 });
+    const goalPostMat = new THREE.MeshLambertMaterial({ color: 0xd9a81e });
     const lavaMat = new THREE.MeshLambertMaterial({ color: 0xff3b00 });
+    const lavaGlowMat = new THREE.MeshLambertMaterial({ color: 0xff7b00 });
+    const lineMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const lineTrimMat = new THREE.MeshLambertMaterial({ color: 0x222222 });
 
-    const rampWidth = 36;
-    const rampHorizontalLength = 260;
-    const rampHeight = 68;
+    const rampWidth = 58;
+    const rampHorizontalLength = 440;
+    const rampHeight = 240;
     const slopeAngle = Math.atan2(rampHeight, rampHorizontalLength);
     const rampTrueLength = Math.hypot(rampHorizontalLength, rampHeight);
 
-    const startLength = 42;
-    const startMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth, 2, startLength), greenMat);
-    startMesh.position.set(0, -1, 6);
+    const startLength = 58;
+    const startMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth, 3, startLength), greenMat);
+    startMesh.position.set(0, -1.5, 6);
     group.add(startMesh);
+
+    const startBorder = new THREE.Mesh(new THREE.BoxGeometry(rampWidth + 1, 0.6, 2), trimMat);
+    startBorder.position.set(0, 0.3, 6 + startLength / 2 - 1);
+    group.add(startBorder);
 
     const rampStartZ = -startLength / 2 + 6;
     const rampEndZ = rampStartZ - rampHorizontalLength;
     const rampCenterZ = (rampStartZ + rampEndZ) / 2;
 
-    const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth, 4, rampTrueLength), greenMat);
-    rampMesh.position.set(0, rampHeight / 2 - 2 * Math.cos(slopeAngle), rampCenterZ);
+    const spawnLineBase = new THREE.Mesh(new THREE.BoxGeometry(rampWidth - 2, 0.35, 3.2), lineTrimMat);
+    spawnLineBase.position.set(0, 0.175, rampStartZ + 1.8);
+    group.add(spawnLineBase);
+
+    const spawnLine = new THREE.Mesh(new THREE.BoxGeometry(rampWidth - 3, 0.45, 1.8), lineMat);
+    spawnLine.position.set(0, 0.225, rampStartZ + 1.8);
+    group.add(spawnLine);
+
+    const rampMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth, 6, rampTrueLength), greenMat);
+    rampMesh.position.set(0, rampHeight / 2 - 3 * Math.cos(slopeAngle), rampCenterZ);
     rampMesh.rotation.x = slopeAngle;
     group.add(rampMesh);
 
-    const sideWallHeight = 22 * 0.9;
-    const cornerWallHeight = 22 * 1.15;
-    const wallThickness = 3.5;
-    const totalWallLen = startLength + rampTrueLength + 40;
+    const underSlopeMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth - 4, 18, rampTrueLength), darkGreenMat);
+    underSlopeMesh.position.set(0, rampHeight / 2 - 11 * Math.cos(slopeAngle), rampCenterZ);
+    underSlopeMesh.rotation.x = slopeAngle;
+    group.add(underSlopeMesh);
+
+    const stripeCount = 10;
+    const stripeGeo = new THREE.BoxGeometry(rampWidth - 6, 0.25, 2.2);
+    for (let i = 1; i < stripeCount; i++) {
+        const p = i / stripeCount;
+        const sz = rampStartZ - p * rampHorizontalLength;
+        const sy = getSurfaceY(sz);
+        const stripe = new THREE.Mesh(stripeGeo, darkGreenMat);
+        stripe.position.set(0, sy + 0.12, sz);
+        stripe.rotation.x = slopeAngle;
+        group.add(stripe);
+    }
+
+    const sideWallHeight = 56;
+    const cornerWallHeight = 66;
+    const wallThickness = 6.0;
+    const totalWallLen = startLength + rampTrueLength + 58;
     const sideWallGeo = new THREE.BoxGeometry(wallThickness, sideWallHeight, totalWallLen);
-    const railGeo = new THREE.BoxGeometry(wallThickness + 0.8, 1.2, totalWallLen);
+    const railGeo = new THREE.BoxGeometry(wallThickness + 1.6, 2.2, totalWallLen);
+    const midTrimGeo = new THREE.BoxGeometry(wallThickness + 0.8, 1.2, totalWallLen);
+    const basePlinthGeo = new THREE.BoxGeometry(wallThickness + 1.4, 4.5, totalWallLen);
 
-    const leftWall = new THREE.Mesh(sideWallGeo, wallMat);
-    leftWall.position.set(-(rampWidth / 2 + wallThickness / 2), rampHeight / 2 + sideWallHeight / 2 - 3, rampCenterZ);
-    leftWall.rotation.x = slopeAngle * 0.85;
-    group.add(leftWall);
+    function createSideWallAssembly(sideSign) {
+        const wallGroup = new THREE.Group();
+        const xPos = sideSign * (rampWidth / 2 + wallThickness / 2);
 
-    const leftRail = new THREE.Mesh(railGeo, trimMat);
-    leftRail.position.set(-(rampWidth / 2 + wallThickness / 2), rampHeight / 2 + sideWallHeight - 2.4, rampCenterZ);
-    leftRail.rotation.x = slopeAngle * 0.85;
-    group.add(leftRail);
+        const bodyMesh = new THREE.Mesh(sideWallGeo, wallMat);
+        bodyMesh.position.set(0, sideWallHeight / 2 - 2.5, 0);
+        wallGroup.add(bodyMesh);
 
-    const rightWall = new THREE.Mesh(sideWallGeo, wallMat);
-    rightWall.position.set(rampWidth / 2 + wallThickness / 2, rampHeight / 2 + sideWallHeight / 2 - 3, rampCenterZ);
-    rightWall.rotation.x = slopeAngle * 0.85;
-    group.add(rightWall);
+        const midTrim = new THREE.Mesh(midTrimGeo, trimMat);
+        midTrim.position.set(0, sideWallHeight * 0.52, 0);
+        wallGroup.add(midTrim);
 
-    const rightRail = new THREE.Mesh(railGeo, trimMat);
-    rightRail.position.set(rampWidth / 2 + wallThickness / 2, rampHeight / 2 + sideWallHeight - 2.4, rampCenterZ);
-    rightRail.rotation.x = slopeAngle * 0.85;
-    group.add(rightRail);
+        const railMesh = new THREE.Mesh(railGeo, trimMat);
+        railMesh.position.set(0, sideWallHeight - 2.0, 0);
+        wallGroup.add(railMesh);
 
-    const cornerGeo = new THREE.BoxGeometry(wallThickness * 1.35, cornerWallHeight, wallThickness * 1.35);
-    const cornerCapGeo = new THREE.BoxGeometry(wallThickness * 1.6, 1.3, wallThickness * 1.6);
+        const plinthMesh = new THREE.Mesh(basePlinthGeo, trimMat);
+        plinthMesh.position.set(0, -1.0, 0);
+        wallGroup.add(plinthMesh);
+
+        wallGroup.position.set(xPos, rampHeight / 2, rampCenterZ);
+        wallGroup.rotation.x = slopeAngle;
+        group.add(wallGroup);
+    }
+
+    createSideWallAssembly(-1);
+    createSideWallAssembly(1);
+
+    const pillarGeo = new THREE.BoxGeometry(wallThickness + 2.2, sideWallHeight + 4, wallThickness + 1.4);
+    const pillarCapGeo = new THREE.BoxGeometry(wallThickness + 2.8, 1.8, wallThickness + 2.0);
+    const pillarSteps = 7;
+
+    for (let s = 1; s <= pillarSteps; s++) {
+        const p = s / (pillarSteps + 1);
+        const pz = rampStartZ - p * rampHorizontalLength;
+        const py = getSurfaceY(pz);
+
+        [-1, 1].forEach((sideSign) => {
+            const px = sideSign * (rampWidth / 2 + wallThickness / 2);
+            const pGroup = new THREE.Group();
+
+            const pMesh = new THREE.Mesh(pillarGeo, wallMat);
+            pMesh.position.set(0, (sideWallHeight + 4) / 2 - 3, 0);
+            pGroup.add(pMesh);
+
+            const pCap = new THREE.Mesh(pillarCapGeo, trimMat);
+            pCap.position.set(0, sideWallHeight, 0);
+            pGroup.add(pCap);
+
+            pGroup.position.set(px, py, pz);
+            pGroup.rotation.x = slopeAngle;
+            group.add(pGroup);
+        });
+    }
+
+    const cornerGeo = new THREE.BoxGeometry(wallThickness * 1.5, cornerWallHeight, wallThickness * 1.5);
+    const cornerCapGeo = new THREE.BoxGeometry(wallThickness * 1.8, 2.4, wallThickness * 1.8);
     [-(rampWidth / 2 + wallThickness / 2), rampWidth / 2 + wallThickness / 2].forEach((cx) => {
         const frontZ = 6 + startLength / 2;
         const frontCorner = new THREE.Mesh(cornerGeo, wallMat);
@@ -65,32 +137,44 @@ function createLavaMountainMap(scene) {
         group.add(frontCorner);
 
         const frontCap = new THREE.Mesh(cornerCapGeo, trimMat);
-        frontCap.position.set(cx, cornerWallHeight - 0.5, frontZ);
+        frontCap.position.set(cx, cornerWallHeight - 0.4, frontZ);
         group.add(frontCap);
 
-        const backZ = rampEndZ - 28;
+        const backZ = rampEndZ - 38;
         const backCorner = new THREE.Mesh(cornerGeo, wallMat);
         backCorner.position.set(cx, rampHeight + cornerWallHeight / 2 - 1, backZ);
         group.add(backCorner);
 
         const backCap = new THREE.Mesh(cornerCapGeo, trimMat);
-        backCap.position.set(cx, rampHeight + cornerWallHeight - 0.5, backZ);
+        backCap.position.set(cx, rampHeight + cornerWallHeight - 0.4, backZ);
         group.add(backCap);
     });
 
-    const topLength = 28;
+    const topLength = 38;
     const topEndZ = rampEndZ - topLength;
 
-    const topMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth, 2, topLength), greenMat);
-    topMesh.position.set(0, rampHeight - 1, rampEndZ - topLength / 2);
+    const topMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth, 3, topLength), greenMat);
+    topMesh.position.set(0, rampHeight - 1.5, rampEndZ - topLength / 2);
     group.add(topMesh);
 
-    const goalMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth - 2, 0.4, 6), goalMat);
-    goalMesh.position.set(0, rampHeight + 0.2, rampEndZ - topLength / 2);
+    const goalMesh = new THREE.Mesh(new THREE.BoxGeometry(rampWidth - 3, 0.6, 9), goalMat);
+    goalMesh.position.set(0, rampHeight + 0.3, rampEndZ - topLength / 2);
     group.add(goalMesh);
 
-    const backWall = new THREE.Mesh(new THREE.BoxGeometry(rampWidth + wallThickness * 2, sideWallHeight, 2), wallMat);
-    backWall.position.set(0, rampHeight + sideWallHeight / 2 - 1, topEndZ - 1);
+    const leftArch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 18, 2.4), goalPostMat);
+    leftArch.position.set(-rampWidth / 2 + 3, rampHeight + 9, rampEndZ - topLength / 2);
+    group.add(leftArch);
+
+    const rightArch = new THREE.Mesh(new THREE.BoxGeometry(2.4, 18, 2.4), goalPostMat);
+    rightArch.position.set(rampWidth / 2 - 3, rampHeight + 9, rampEndZ - topLength / 2);
+    group.add(rightArch);
+
+    const topBanner = new THREE.Mesh(new THREE.BoxGeometry(rampWidth - 3.6, 3.2, 2.6), goalMat);
+    topBanner.position.set(0, rampHeight + 17.5, rampEndZ - topLength / 2);
+    group.add(topBanner);
+
+    const backWall = new THREE.Mesh(new THREE.BoxGeometry(rampWidth + wallThickness * 2, sideWallHeight, 3.2), wallMat);
+    backWall.position.set(0, rampHeight + sideWallHeight / 2 - 1, topEndZ - 1.6);
     group.add(backWall);
 
     function getSurfaceY(z) {
@@ -101,17 +185,20 @@ function createLavaMountainMap(scene) {
     }
 
     const coverWalls = [];
-    const coverW = 9.0;
-    const coverH = 6.6;
-    const coverD = 1.8;
+    const coverW = 12.0;
+    const coverH = 8.4;
+    const coverD = 2.4;
     const coverGeo = new THREE.BoxGeometry(coverW, coverH, coverD);
-    const coverTopGeo = new THREE.BoxGeometry(coverW + 0.6, 0.7, coverD + 0.5);
+    const coverTopGeo = new THREE.BoxGeometry(coverW + 0.9, 0.9, coverD + 0.7);
+    const coverSideGeo = new THREE.BoxGeometry(0.8, coverH, coverD + 0.3);
 
     function clearCoverWalls() {
         for (let i = 0; i < coverWalls.length; i++) {
             group.remove(coverWalls[i].group);
             coverWalls[i].bodyMesh.geometry.dispose();
             coverWalls[i].topMesh.geometry.dispose();
+            coverWalls[i].leftTrim.geometry.dispose();
+            coverWalls[i].rightTrim.geometry.dispose();
         }
         coverWalls.length = 0;
     }
@@ -127,8 +214,16 @@ function createLavaMountainMap(scene) {
             wallGroup.add(bodyMesh);
 
             const topMesh = new THREE.Mesh(coverTopGeo, coverTopMat);
-            topMesh.position.set(0, coverH + 0.35, 0);
+            topMesh.position.set(0, coverH + 0.45, 0);
             wallGroup.add(topMesh);
+
+            const leftTrim = new THREE.Mesh(coverSideGeo, coverTrimMat);
+            leftTrim.position.set(-coverW / 2 + 0.2, coverH / 2, 0);
+            wallGroup.add(leftTrim);
+
+            const rightTrim = new THREE.Mesh(coverSideGeo, coverTrimMat);
+            rightTrim.position.set(coverW / 2 - 0.2, coverH / 2, 0);
+            wallGroup.add(rightTrim);
 
             wallGroup.position.set(item.x, item.baseY, item.z);
             group.add(wallGroup);
@@ -139,21 +234,26 @@ function createLavaMountainMap(scene) {
                 baseY: item.baseY,
                 halfW: coverW / 2,
                 halfD: coverD / 2,
-                height: coverH + 0.7,
+                height: coverH + 0.9,
                 group: wallGroup,
                 bodyMesh,
-                topMesh
+                topMesh,
+                leftTrim,
+                rightTrim
             });
         });
     }
 
     function generateCoverLayout() {
-        const spots = [0.14, 0.25, 0.36, 0.48, 0.60, 0.72, 0.84];
-        const lanes = [-10.5, -4.5, 4.5, 10.5];
+        const spots = [
+            0.08, 0.15, 0.22, 0.29, 0.36, 0.43,
+            0.50, 0.57, 0.64, 0.71, 0.78, 0.85, 0.91
+        ];
+        const lanes = [-19.5, -9.8, 0, 9.8, 19.5];
         const layout = [];
 
         spots.forEach((baseP, idx) => {
-            const p = Math.max(0.10, Math.min(0.90, baseP + (Math.random() - 0.5) * 0.04));
+            const p = Math.max(0.06, Math.min(0.94, baseP + (Math.random() - 0.5) * 0.025));
             const z = rampStartZ - p * rampHorizontalLength;
             const y = getSurfaceY(z);
             const x = lanes[(idx + Math.floor(Math.random() * lanes.length)) % lanes.length];
@@ -170,10 +270,10 @@ function createLavaMountainMap(scene) {
     const balls = [];
     let nextBallId = 1;
     let spawnTimer = 0;
-    const spawnInterval = 29;
-    const maxBalls = 42;
+    const spawnInterval = 24;
+    const maxBalls = 68;
     const spawnSafeZ = rampStartZ - 3;
-    const ballLifetimeMs = 15 * 1000;
+    const ballLifetimeMs = 20 * 1000;
 
     function removeBallAt(index) {
         const b = balls[index];
@@ -183,18 +283,20 @@ function createLavaMountainMap(scene) {
     }
 
     function createBallMesh(radius) {
-        const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 12), lavaMat);
+        const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 14, 14), lavaMat);
+        const core = new THREE.Mesh(new THREE.SphereGeometry(radius * 0.78, 10, 10), lavaGlowMat);
+        mesh.add(core);
         scene.add(mesh);
         return mesh;
     }
 
     function spawnBallAuthoritative() {
         if (balls.length >= maxBalls) return;
-        const radius = 2.0 + Math.random() * 1.4;
+        const radius = 2.6 + Math.random() * 1.8;
         const mesh = createBallMesh(radius);
         const x = (Math.random() - 0.5) * (rampWidth - radius * 2.4);
-        const y = rampHeight + radius + 3;
-        const z = rampEndZ + 4;
+        const y = rampHeight + radius + 4;
+        const z = rampEndZ + 5;
         mesh.position.set(x, y, z);
 
         balls.push({
@@ -202,7 +304,7 @@ function createLavaMountainMap(scene) {
             mesh,
             radius,
             spawnedAt: Date.now(),
-            vel: new THREE.Vector3((Math.random() - 0.5) * 0.14, 0, 0.42 + Math.random() * 0.24),
+            vel: new THREE.Vector3((Math.random() - 0.5) * 0.18, 0, 0.56 + Math.random() * 0.30),
             targetPos: new THREE.Vector3(x, y, z)
         });
     }
@@ -277,14 +379,15 @@ function createLavaMountainMap(scene) {
             spawnBallAuthoritative();
             spawnBallAuthoritative();
             spawnBallAuthoritative();
+            spawnBallAuthoritative();
         }
 
         const halfW = rampWidth / 2;
 
         for (let i = balls.length - 1; i >= 0; i--) {
             const b = balls[i];
-            b.vel.y -= 0.032;
-            b.vel.z += Math.sin(slopeAngle) * 0.034;
+            b.vel.y -= 0.036;
+            b.vel.z += Math.sin(slopeAngle) * 0.048;
             b.mesh.position.add(b.vel);
 
             if (b.mesh.position.x - b.radius < -halfW) {
@@ -316,7 +419,7 @@ function createLavaMountainMap(scene) {
             if (floorY > -500 && b.mesh.position.y - b.radius <= floorY) {
                 b.mesh.position.y = floorY + b.radius;
                 b.vel.y = b.vel.y < -0.18 ? -b.vel.y * 0.45 : 0;
-                b.vel.z = Math.min(b.vel.z * 0.996, 2.2);
+                b.vel.z = Math.min(b.vel.z * 0.996, 3.0);
                 b.vel.x *= 0.985;
             }
 
@@ -428,14 +531,14 @@ const canvas = document.getElementById("gameCanvas");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x63b3ed);
 
-const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 800);
+const camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1500);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.75));
 const sun = new THREE.DirectionalLight(0xffffff, 0.7);
-sun.position.set(40, 100, 50);
+sun.position.set(40, 280, 50);
 scene.add(sun);
 
 const lavaMap = createLavaMountainMap(scene);
@@ -457,7 +560,7 @@ let lastBallBroadcast = 0;
 
 function respawnPlayer() {
     if (!player || !player.mesh) return;
-    player.mesh.position.set(0, 1, 14);
+    player.mesh.position.set(0, 1, 16);
     if (typeof player.setVelocityY === "function") player.setVelocityY(0);
     if (typeof player.setIsGrounded === "function") player.setIsGrounded(true);
 }
@@ -496,7 +599,7 @@ function handleMapSync(data) {
     }
 }
 
-multiplayer = createMultiplayer(scene, player, updatePlayerListUI, "lavamountain", handleMapSync);
+multiplayer = createMultiplayer(scene, player, updatePlayerListUI, "mountain", handleMapSync);
 
 function resetCycle() {
     if (!multiplayer || typeof multiplayer.isHost !== "function" || !multiplayer.isHost()) return;
