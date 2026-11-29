@@ -11,7 +11,7 @@
 <body>
     <div class="site">
         <div class="header">
-            <div class="brand-art">TocRooms<small>BETA 1</small></div>
+            <div class="brand-art">TocRooms<small data-game-version></small></div>
         </div>
 
         <nav class="nav">
@@ -78,17 +78,40 @@
             </div>
 
             <section class="panel recent">
-                <h2>Recently Visited Maps</h2>
-                <p style="text-align:right;margin-bottom:0">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h2>Best Maps</h2>
                     <a href="src/pages/maps.html">Browse All Maps</a>
-                </p>
+                </div>
+
                 <div class="card-grid">
                     <div class="place-card">
                         <div class="place-preview"></div>
-                        <h2><a href="maps/plane.html">Plane</a></h2>
-                        <p>A simple green flat terrain</p>
-                        <h3 class="meta">By Hecctor · <a href="src/pages/basemaps/plane.html">Play Map</a></h3>
+                        <h3>
+                            <a href="maps/mountain.html">Mountain</a>
+                            <span class="player-count-badge" data-room-count="mountain">(0 players)</span>
+                        </h3>
+                        <p>A mountain with lava balls</p>
+                        <p class="meta">By Hecctor · <a href="basemaps/mountain.html">Play Map</a></p>
                     </div>
+                    <div class="place-card">
+                        <div class="place-preview"></div>
+                        <h3>
+                            <a href="maps/obbytower.html">Obby Tower</a>
+                            <span class="player-count-badge" data-room-count="obbytower">(0 players)</span>
+                        </h3>
+                        <p>A obby in a tower</p>
+                        <p class="meta">By Hecctor · <a href="basemaps/obbytower.html">Play Map</a></p>
+                    </div>
+                    <div class="place-card">
+                        <div class="place-preview"></div>
+                        <h3>
+                            <a href="maps/park.html">Park</a>
+                            <span class="player-count-badge" data-room-count="park">(0 players)</span>
+                        </h3>
+                        <p>Really cool park</p>
+                        <p class="meta">By Hecctor · <a href="basemaps/park.html">Play Map</a></p>
+                    </div>
+
                 </div>
             </section>
         </main>
@@ -102,8 +125,9 @@
         </footer>
 
     </div>
-    <script src="src/js/anonimus.js"></script>
+    <script src="src/js/main/anonimus.js"></script>
+    <script src="src/js/config/version.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-    <script src="src/js/online-users.js"></script>
+    <script src="src/js/main/online-users.js"></script>
 </body>
 </html>
