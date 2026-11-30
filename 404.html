@@ -77,41 +77,11 @@
         </main>
     </div>
     <script>
-        (function () {
-            const pathElement = document.getElementById('missingPath');
-            const pathname = window.location.pathname;
+        const pathElement = document.getElementById('missingPath');
 
-            if (pathElement) {
-                pathElement.textContent = 'Missing path: ' + pathname;
-            }
-
-            const alreadyTried = sessionStorage.getItem('tocrooms_404_tried');
-            if (alreadyTried === pathname) {
-                sessionStorage.removeItem('tocrooms_404_tried');
-                return;
-            }
-
-            const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
-            const slug = parts[parts.length - 1];
-            const repoIndex = parts.indexOf('tocrooms');
-            const basePrefix = repoIndex !== -1 ? '/' + parts.slice(0, repoIndex + 1).join('/') : '';
-            const knownPages = [
-                'overview',
-                'rules',
-                'technical',
-                'whataarewe',
-                'controls',
-                'info',
-                'maps',
-                'customize',
-                'news'
-            ];
-
-            if (slug && knownPages.includes(slug)) {
-                sessionStorage.setItem('tocrooms_404_tried', pathname);
-                window.location.replace(basePrefix + '/src/pages/' + slug + '.html');
-            }
-        })();
+        if (pathElement) {
+            pathElement.textContent = 'Missing path: ' + window.location.pathname;
+        }
     </script>
 </body>
 </html>
