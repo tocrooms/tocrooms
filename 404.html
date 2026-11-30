@@ -80,10 +80,11 @@
         (function () {
             const pathElement = document.getElementById('missingPath');
             const pathname = window.location.pathname;
+
             if (pathElement) {
                 pathElement.textContent = 'Missing path: ' + pathname;
             }
-            
+
             const alreadyTried = sessionStorage.getItem('tocrooms_404_tried');
             if (alreadyTried === pathname) {
                 sessionStorage.removeItem('tocrooms_404_tried');
