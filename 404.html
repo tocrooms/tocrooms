@@ -12,7 +12,7 @@
         <main>
             <section class="panel error-container">
                 <h1 class="error-code">404</h1>
-                <h2 class="error-subtitle">Oops! This page doesn't exist!</h2>
+                <h2 class="error-subtitle">Oops! This page does not exist or has been removed!</h2>
                 <div class="error-url-box" id="missingPath">
                     Unknown page
                 </div>
@@ -24,12 +24,6 @@
             </section>
         </main>
     </div>
-    <script>
-        const pathElement = document.getElementById('missingPath');
-        if (pathElement) {
-            pathElement.textContent = 'Missing path: ' + window.location.pathname;
-        }
-    </script>
-    <script src="src/js/config/search.js"></script>
+    <script src="src/js/config/erro.js"></script>
 </body>
 </html>
