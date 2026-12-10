@@ -1,0 +1,79 @@
+.best-maps-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.best-maps-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.best-carousel-track {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+    overflow: hidden;
+    padding: 12px 4px 14px;
+    touch-action: pan-y;
+    mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 24px, #000 calc(100% - 24px), transparent 100%);
+}
+
+.best-carousel-track .place-card {
+    --focus: 0.6;
+    flex: 0 0 calc((100% - 32px) / 3);
+    min-width: calc((100% - 32px) / 3);
+    box-sizing: border-box;
+    position: relative;
+    border-radius: 3px;
+    opacity: calc(0.58 + var(--focus) * 0.42);
+    transform: translateY(calc((1 - var(--focus)) * 5px)) scale(calc(0.955 + var(--focus) * 0.045));
+    border-color: color-mix(in srgb, #b8c7e0 calc((1 - var(--focus)) * 100%), #5474bd calc(var(--focus) * 100%));
+    background-color: color-mix(in srgb, #ffffff calc((1 - var(--focus)) * 100%), #f8fbff calc(var(--focus) * 100%));
+    box-shadow: 0 calc(1px + var(--focus) * 6px) calc(4px + var(--focus) * 12px) rgba(84, 116, 189, calc(0.05 + var(--focus) * 0.18));
+    transition: opacity 0.1s ease, transform 0.1s ease, border-color 0.1s ease, background-color 0.1s ease, box-shadow 0.1s ease;
+    will-change: transform, opacity;
+}
+
+.best-carousel-track .place-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #5474bd;
+    opacity: calc(var(--focus) * var(--focus));
+    transition: opacity 0.12s ease;
+}
+
+.best-carousel-track .place-card:hover {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.015);
+    border-color: #5474bd;
+    background-color: #eef3f9;
+    box-shadow: 0 7px 16px rgba(84, 116, 189, 0.24);
+}
+
+.best-carousel-track .place-card:hover::before {
+    opacity: 1;
+}
+
+@media (max-width: 1024px) {
+    .best-carousel-track .place-card {
+        flex: 0 0 calc((100% - 16px) / 2);
+        min-width: calc((100% - 16px) / 2);
+    }
+}
+
+@media (max-width: 820px) {
+    .best-carousel-track .place-card {
+        flex: 0 0 100%;
+        min-width: 100%;
+    }
+}
