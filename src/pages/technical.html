@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TocRooms - Technical Architecture</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/info.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+    <div class="site">
+        <div class="header">
+            <div class="brand-art">TocRooms<small data-game-version></small></div>
+        </div>
+
+        <nav class="nav">
+            <a href="../../index.html">Home</a>
+            <a href="maps.html">Maps</a>
+            <a href="customize.html">Customize</a>
+            <a href="news.html">News</a>
+            <a href="info.html">Info</a>
+        </nav>
+
+        <main>
+            <div class="info-header">
+                <h1>Technical Architecture</h1>
+                <p class="info-subtitle">How TocRooms renders 3D worlds, synchronizes players, and stores local data in your browser.</p>
+            </div>
+            <div class="two-cols">
+                <section class="classic-box">
+                    <h2>1. 3D Engine &amp; Avatar Rig</h2>
+                    <p>
+                        All rooms and character models run directly on WebGL via <strong>Three.js (r128)</strong> without external plugins. Each character rig is built procedurally from 6 independent primitives:
+                    </p>
+                    <ul class="info-list">
+                        <li><strong>Torso &amp; Limbs:</strong> Standard <code>BoxGeometry</code> meshes with independent pivot offsets for walk and jump cycles.</li>
+                        <li><strong>Head Geometry:</strong> 24-segment <code>SphereGeometry</code> positioned at <code>y = 4.65</code>.</li>
+                        <li><strong>Canvas Sprites:</strong> Dynamic 2D textures for floating nametags, win counters, and speech bubbles.</li>
+                    </ul>
+                    <div class="box-footer">
+                        <a href="customize.html">Open Full Avatar Editor &rarr;</a>
+                    </div>
+                </section>
+
+                <section class="classic-box">
+                    <h2>2. Live Rig Wireframe Preview</h2>
+                    <div style="background: #eef3f9; border: 1px solid #a6b8d0; text-align: center; padding: 6px;">
+                        <canvas id="techRigCanvas" style="width: 100%; height: 195px; display: block; cursor: grab;"></canvas>
+                        <span class="info-note">Drag left or right to inspect the 6-part character mesh</span>
+                    </div>
+                </section>
+            </div>
+            <section class="classic-box">
+                <h2>3. Networking &amp; Local Storage</h2>
+                <p>
+                    TocRooms uses a serverless peer-to-peer topology and browser-native storage to keep load times minimal and avoid mandatory account creation:
+                </p>
+                <table class="info-table">
+                    <thead>
+                        <tr>
+                            <th>Subsystem</th>
+                            <th>Technology</th>
+                            <th>Responsibility</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Multiplayer Sync</strong></td>
+                            <td><code>PeerJS</code></td>
+                            <td>Broadcasts position (<code>x, y, z</code>), Y-rotation, velocity, and chat bubbles between peers.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Avatar State</strong></td>
+                            <td><code>localStorage</code></td>
+                            <td>Persists custom hex colors under <code>tocrooms_player_colors</code> and session ID under <code>tocrooms_anon_id</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Physics Loop</strong></td>
+                            <td>Client-side <code>dt</code> step</td>
+                            <td>Calculates AABB platform collisions, gravity (<code>-0.018</code>), and jump impulse (<code>0.58</code>).</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="box-footer">
+                    <a href="rules.html">Community Rules &amp; Conduct</a> |
+                    <a href="overview.html">Platform Overview</a> |
+                    <a href="info.html">Back to Info</a>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <b>TOCROOMS</b>, an online building community.
+            <br>
+            <a href="../../index.html">Home</a> |
+            <a href="maps.html">Maps</a> |
+            <a href="customize.html">Customize</a> |
+            <a href="news.html">News</a> |
+            <a href="info.html">Info</a>
+        </footer>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="../js/config/player.js"></script>
+    <script src="../js/config/version.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="../js/main/presence.js"></script>
+    <script src="../js/config/search.js"></script>
+
+    <script>
+        (function () {
+            const canvas = document.getElementById("techRigCanvas");
+            if (!canvas || typeof THREE === "undefined" || typeof buildCharacterMesh !== "function") return;
+
+            const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(36, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
+            camera.position.set(0, 3.2, 10.5);
+            camera.lookAt(0, 2.7, 0);
+
+            scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+            dirLight.position.set(5, 10, 7);
+            scene.add(dirLight);
+
+            const rig = buildCharacterMesh("Rig_Mesh");
+            rig.traverse((child) => {
+                if (child.isSprite) child.visible = false;
+                if (child.isMesh) {
+                    const edges = new THREE.EdgesGeometry(child.geometry);
+                    const line = new THREE.LineSegments(
+                        edges,
+                        new THREE.LineBasicMaterial({ color: 0x243b73 })
+                    );
+                    child.add(line);
+                }
+            });
+            scene.add(rig);
+
+            let isDragging = false;
+            let prevX = 0;
+
+            canvas.addEventListener("pointerdown", (e) => {
+                isDragging = true;
+                prevX = e.clientX;
+                canvas.style.cursor = "grabbing";
+            });
+            window.addEventListener("pointerup", () => {
+                isDragging = false;
+                canvas.style.cursor = "grab";
+            });
+            window.addEventListener("pointermove", (e) => {
+                if (!isDragging) return;
+                rig.rotation.y += (e.clientX - prevX) * 0.012;
+                prevX = e.clientX;
+            });
+
+            function resize() {
+                const w = canvas.clientWidth;
+                const h = canvas.clientHeight;
+                if (canvas.width !== w || canvas.height !== h) {
+                    renderer.setSize(w, h, false);
+                    camera.aspect = w / h;
+                    camera.updateProjectionMatrix();
+                }
+            }
+
+            function animate() {
+                requestAnimationFrame(animate);
+                resize();
+                if (!isDragging) rig.rotation.y += 0.008;
+                renderer.render(scene, camera);
+            }
+            animate();
+        })();
+    </script>
+</body>
+</html>
