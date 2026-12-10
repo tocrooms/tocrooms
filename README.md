@@ -1,16 +1,23 @@
-## Hi there 👋
+# TocRooms
 
-<!--
-**tocrooms/tocrooms** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+A very simple platform though it’s still missing some features, which we plan to add in future updates.
 
-Here are some ideas to get you started:
+The interface is styled after Roblox circa 2006.
+We used **`THREE.js`** to create the 3D maps and models, and **`PEER.js`** for the multiplayer systems and user accounts.
+This is a collaborative project between me and my friends, with each of us handling different parts such as the interface, map design, and so on.
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
+---
+
+Important:
+
+TocRooms is currently quite basic; we intend to add features such as:
+- Faces
+- Map previews
+- Servers
+- More maps (obviously)
+- T-shirts
+- Hats and glasses
+
+There is still a lot that will change or be added.
+
+I hope you enjoy testing and playing it!
