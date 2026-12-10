@@ -192,13 +192,10 @@ function createLavaMountainMap(scene) {
     const coverTopGeo = new THREE.BoxGeometry(coverW + 0.9, 0.9, coverD + 0.7);
     const coverSideGeo = new THREE.BoxGeometry(0.8, coverH, coverD + 0.3);
 
+    // NÃO dar dispose em coverGeo / coverTopGeo / coverSideGeo pois são compartilhadas entre todas as paredes
     function clearCoverWalls() {
         for (let i = 0; i < coverWalls.length; i++) {
             group.remove(coverWalls[i].group);
-            coverWalls[i].bodyMesh.geometry.dispose();
-            coverWalls[i].topMesh.geometry.dispose();
-            coverWalls[i].leftTrim.geometry.dispose();
-            coverWalls[i].rightTrim.geometry.dispose();
         }
         coverWalls.length = 0;
     }
@@ -208,6 +205,7 @@ function createLavaMountainMap(scene) {
         if (!Array.isArray(layoutList)) return;
 
         layoutList.forEach((item) => {
+            const baseY = typeof item.baseY === "number" ? item.baseY : getSurfaceY(item.z);
             const wallGroup = new THREE.Group();
             const bodyMesh = new THREE.Mesh(coverGeo, coverMat);
             bodyMesh.position.set(0, coverH / 2, 0);
@@ -225,13 +223,13 @@ function createLavaMountainMap(scene) {
             rightTrim.position.set(coverW / 2 - 0.2, coverH / 2, 0);
             wallGroup.add(rightTrim);
 
-            wallGroup.position.set(item.x, item.baseY, item.z);
+            wallGroup.position.set(item.x, baseY, item.z);
             group.add(wallGroup);
 
             coverWalls.push({
                 x: item.x,
                 z: item.z,
-                baseY: item.baseY,
+                baseY,
                 halfW: coverW / 2,
                 halfD: coverD / 2,
                 height: coverH + 0.9,
@@ -278,7 +276,10 @@ function createLavaMountainMap(scene) {
     function removeBallAt(index) {
         const b = balls[index];
         scene.remove(b.mesh);
-        b.mesh.geometry.dispose();
+        if (b.mesh.geometry) b.mesh.geometry.dispose();
+        b.mesh.children.forEach((child) => {
+            if (child.geometry) child.geometry.dispose();
+        });
         balls.splice(index, 1);
     }
 
@@ -580,7 +581,7 @@ function broadcastFullMapState(forceResetPlayers = false) {
 function handleMapSync(data) {
     if (!data) return;
 
-    if (typeof data.nextReset === "number") {
+    if (typeof data.nextReset === "number" && data.nextReset > Date.now() - RESET_MS) {
         nextReset = data.nextReset;
         updateHud();
     }
@@ -599,7 +600,18 @@ function handleMapSync(data) {
     }
 }
 
-multiplayer = createMultiplayer(scene, player, updatePlayerListUI, "mountain", handleMapSync);
+multiplayer = createMultiplayer(
+    scene,
+    player,
+    updatePlayerListUI,
+    "mountain",
+    handleMapSync,
+    () => {
+        if (multiplayer && typeof multiplayer.isHost === "function" && multiplayer.isHost()) {
+            broadcastFullMapState(false);
+        }
+    }
+);
 
 function resetCycle() {
     if (!multiplayer || typeof multiplayer.isHost !== "function" || !multiplayer.isHost()) return;
@@ -617,8 +629,13 @@ function updateHud() {
     hud.textContent = `Reset: ${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
-setInterval(resetCycle, RESET_MS);
-setInterval(updateHud, 500);
+setInterval(() => {
+    const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
+    if (isHostNow && Date.now() >= nextReset) {
+        resetCycle();
+    }
+    updateHud();
+}, 250);
 updateHud();
 
 function handleWin() {
@@ -678,11 +695,15 @@ function animate() {
 
     const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
 
+    if (isHostNow && Date.now() >= nextReset) {
+        resetCycle();
+    }
+
     if (player && player.mesh) {
         if (isHostNow) {
             lavaMap.updateAsHost(player.mesh.position, respawnPlayer);
             const now = performance.now();
-            if (now - lastBallBroadcast >= 80) {
+            if (now - lastBallBroadcast >= 120) {
                 lastBallBroadcast = now;
                 broadcastFullMapState(false);
             }
