@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TocRooms - Home</title>
+    <link rel="stylesheet" href="src/css/style.css">
+    <link rel="stylesheet" href="src/css/carousel.css">
+</head>
+
+<body>
+    <div class="site">
+        <div class="header">
+            <div class="brand-art">TocRooms<small data-game-version></small></div>
+        </div>
+
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="src/pages/maps.html">Maps</a>
+            <a href="src/pages/customize.html">Customize</a>
+            <a href="src/pages/news.html">News</a>
+            <a href="src/pages/info.html">Info</a>
+        </nav>
+
+        <main>
+            <div class="columns">
+                <section>
+                    <h1>Welcome to TocRooms!</h1>
+                    <p>
+                        To get started, explore the available maps and have some fun!
+                    </p>
+                    <p>
+                        Visit a map, play, enjoy yourself, and watch others
+                        playing too.
+                    </p>
+                    <p>
+                        More creation tools and community features
+                        are coming soon. Check out the <a href="src/pages/news.html">News</a> tab to learn more.
+                    </p>
+                </section>
+
+                <aside class="login anonymous-box">
+                    <h2>Join TocRooms</h2>
+                    <p>
+                        Explore maps and discover the community
+                        without creating an account!
+                    </p>
+
+                    <button id="anonymousButton" type="button">
+                        Enter
+                    </button>
+                    <button id="logoutAnonymousButton" type="button" style="display: none;">
+                        Leave
+                    </button>
+
+                    <p id="anonymousName" class="anonymous-name">
+                        You are not connected yet.
+                    </p>
+                </aside>
+
+                <section>
+                    <hr>
+                    <h1 style="font-weight: bold; font-size: 1.5em;">See Now</h1>
+                    <nav aria-label="TocRooms Navigation">
+                        <ul>
+                            <li><a href="src/pages/maps.html">Explore all maps</a></li>
+                            <li><a href="src/pages/info.html">See about TocRooms and The Future</a></li>
+                            <li><a href="src/pages/news.html">See the news and future updates in TocRooms</a></li>
+                            <li><a href="src/pages/rules.html">Know more about the rules and guidelines</a></li>
+                            <li><a href="src/pages/whataarewe.html">Know what we are and about us</a></li>
+                            <li><a href="src/pages/technical.html">How TocRooms renders 3D worlds, synchronizes players, and stores local data in your browser.</a></li>
+                        </ul>
+                    </nav>
+                </section>
+
+                <section class="online-now-box">
+                    <h1>Online Now (<span id="onlineUsersCount">0</span>)</h1>
+                    <ul id="onlineUsersList">
+                        <li class="online-empty">Checking online players...</li>
+                    </ul>
+                </section>
+            </div>
+
+            <section class="panel recent">
+                <div class="best-maps-head">
+                    <h2>Best Maps</h2>
+                    <div class="best-maps-controls">
+                        <a href="src/pages/maps.html">Browse All Maps</a>
+                    </div>
+                </div>
+
+                <div class="best-carousel-track" id="bestMapsCarousel">
+                    <div class="place-card" data-map-name="mountain">
+                        <h3>
+                            <a href="src/pages/basemaps/mountain.html">Mountain</a>
+                            <span class="player-count-badge" data-room-count="mountain">(0 players)</span>
+                        </h3>
+                        <p>A mountain with lava balls</p>
+                        <p class="meta">By Hecctor · <a href="src/pages/basemaps/mountain.html">Play Map</a></p>
+                    </div>
+
+                    <div class="place-card" data-map-name="obby tower">
+                        <h3>
+                            <a href="src/pages/basemaps/obbytower.html">Obby Tower</a>
+                            <span class="player-count-badge" data-room-count="obbytower">(0 players)</span>
+                        </h3>
+                        <p>A obby in a tower</p>
+                        <p class="meta">By Hecctor · <a href="src/pages/basemaps/obbytower.html">Play Map</a></p>
+                    </div>
+
+                    <div class="place-card" data-map-name="the best park">
+                        <h3>
+                            <a href="src/pages/basemaps/thebestpark.html">Park</a>
+                            <span class="player-count-badge" data-room-count="thebestpark">(0 players)</span>
+                        </h3>
+                        <p>Really cool park</p>
+                        <p class="meta">By Hecctor · <a href="src/pages/basemaps/thebestpark.html">Play Map</a></p>
+                    </div>
+
+                    <div class="place-card" data-map-name="obby 1">
+                        <h3>
+                            <a href="src/pages/basemaps/obby1.html">Obby 1</a>
+                            <span class="player-count-badge" data-room-count="obby1">(0 players)</span>
+                        </h3>
+                        <p>A simple obby</p>
+                        <p class="meta">By Hecctor · <a href="src/pages/basemaps/obby1.html">Play Map</a></p>
+                    </div>
+
+                    <div class="place-card" data-map-name="obby 3">
+                        <h3>
+                            <a href="src/pages/basemaps/obby3.html">Obby 3</a>
+                            <span class="player-count-badge" data-room-count="obby3">(0 players)</span>
+                        </h3>
+                        <p>A simple obby but have evil lava</p>
+                        <p class="meta">By Hecctor · <a href="src/pages/basemaps/obby3.html">Play Map</a></p>
+                    </div>
+                </div>
+            </section>
+        </main>
+        <footer>
+            <b>TOCROOMS</b>, an online building community.
+            <br>
+            <a href="src/pages/maps.html">Maps</a> |
+            <a href="src/pages/news.html">News</a> |
+            <a href="src/pages/info.html">About TocRooms</a>
+            <br>
+        </footer>
+
+    </div>
+    <script src="src/js/main/anonimus.js"></script>
+    <script src="src/js/config/version.js"></script>
+    <script src="src/js/config/carousel.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="src/js/main/online-users.js"></script>
+    <script src="src/js/main/map-counts.js"></script>
+    <script src="src/js/config/search.js"></script>
+</body>
+</html>
