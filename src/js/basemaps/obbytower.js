@@ -364,15 +364,17 @@ function respawnPlayer() {
 }
 
 function applyVariant(newVar, newCycleStartEpoch) {
-    if (typeof newVar === "number" && newVar !== currentVariant) {
+    if (typeof newCycleStartEpoch === "number" && !Number.isNaN(newCycleStartEpoch)) {
+        cycleStartEpoch = newCycleStartEpoch;
+    }
+    if (typeof newVar === "number" && [1, 2, 3].includes(newVar) && newVar !== currentVariant) {
         scene.remove(obbyMap.group);
         if (typeof obbyMap.dispose === "function") obbyMap.dispose();
         currentVariant = newVar;
         obbyMap = createObbyTowerMap(scene, currentVariant);
         activePlatform = null;
-    }
-    if (typeof newCycleStartEpoch === "number") {
-        cycleStartEpoch = newCycleStartEpoch;
+        const elapsedSeconds = Math.max(0, (Date.now() - cycleStartEpoch) / 1000);
+        obbyMap.update(elapsedSeconds);
     }
 }
 
@@ -391,21 +393,35 @@ function broadcastFullMapState(forceResetPlayers = false) {
 function handleMapSync(data) {
     if (!data) return;
 
-    if (typeof data.nextReset === "number") {
+    if (typeof data.nextReset === "number" && data.nextReset > Date.now() - RESET_MS) {
         nextReset = data.nextReset;
-        updateHud();
     }
 
     if (typeof data.variant === "number") {
         applyVariant(data.variant, data.cycleStartEpoch);
+    } else if (typeof data.cycleStartEpoch === "number") {
+        cycleStartEpoch = data.cycleStartEpoch;
     }
+
+    updateHud();
 
     if (data.forceResetPlayers) {
         respawnPlayer();
     }
 }
 
-multiplayer = createMultiplayer(scene, player, updatePlayerListUI, "obbytower", handleMapSync);
+multiplayer = createMultiplayer(
+    scene,
+    player,
+    updatePlayerListUI,
+    "obbytower",
+    handleMapSync,
+    () => {
+        if (multiplayer && typeof multiplayer.isHost === "function" && multiplayer.isHost()) {
+            broadcastFullMapState(false);
+        }
+    }
+);
 
 function resetCycle() {
     if (!multiplayer || typeof multiplayer.isHost !== "function" || !multiplayer.isHost()) return;
@@ -430,8 +446,13 @@ function updateHud() {
     hud.textContent = `Reset: ${m}:${s < 10 ? "0" : ""}${s}`;
 }
 
-setInterval(resetCycle, RESET_MS);
-setInterval(updateHud, 500);
+setInterval(() => {
+    const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
+    if (isHostNow && Date.now() >= nextReset) {
+        resetCycle();
+    }
+    updateHud();
+}, 250);
 updateHud();
 
 function handleWin() {
@@ -498,8 +519,12 @@ function animate() {
     requestAnimationFrame(animate);
 
     const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
-    const elapsedSeconds = Math.max(0, (Date.now() - cycleStartEpoch) / 1000);
 
+    if (isHostNow && Date.now() >= nextReset) {
+        resetCycle();
+    }
+
+    const elapsedSeconds = Math.max(0, (Date.now() - cycleStartEpoch) / 1000);
     obbyMap.update(elapsedSeconds);
 
     if (activePlatform) {
