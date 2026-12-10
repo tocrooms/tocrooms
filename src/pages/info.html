@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TocRooms - Info</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/info.css">
+</head>
+<body>
+    <div class="site">
+        <div class="header">
+            <div class="brand-art">TocRooms<small data-game-version></small></div>
+        </div>
+
+        <nav class="nav">
+            <a href="../../index.html">Home</a>
+            <a href="maps.html">Maps</a>
+            <a href="customize.html">Customize</a>
+            <a href="news.html">News</a>
+            <a href="info.html">Info</a>
+        </nav>
+
+        <main>
+            <div class="info-header">
+                <h1>About TocRooms</h1>
+                <p class="info-subtitle">Platform overview, controls, rules, technical specs, and development roadmap.</p>
+            </div>
+
+            <div class="info-grid">
+                <section class="info-box">
+                    <div class="info-box-head">
+                        <h2>What is TocRooms?</h2>
+                        <span class="info-tag">Overview</span>
+                    </div>
+                    <p>
+                        TocRooms is a browser-based 3D multiplayer sandbox and social hangout platform where players can
+                        jump straight into interactive rooms, explore community maps, and play together in real time
+                        without downloads or complicated registrations.
+                    </p>
+                    <p>
+                        Whether you want to test parkour skills, experiment with altered gravity, or simply hang out and
+                        chat with others, you can enter anonymously in seconds or personalize your avatar first.
+                    </p>
+                    <p>
+                        <strong>Go to:</strong> <a href="overview.html">Open Full Overview &rarr;</a>
+                    </p>
+                </section>
+                <section class="info-box">
+                    <div class="info-box-head">
+                        <h2>Build. Explore. Share.</h2>
+                        <span class="info-tag">Community</span>
+                    </div>
+                    <p>
+                        Inspired by the classic era of online building communities, our goal is to keep 3D spaces
+                        lightweight, fast, and accessible on any computer.
+                    </p>
+                    <ul class="info-list">
+                        <li><strong>Explore Maps:</strong> Jump into distinct worlds like Mountain, Obby Tower, Survive
+                            Timer Arena, Gravity Test, and The Best Park.</li>
+                        <li><strong>Customize:</strong> Personalize individual body part colors, save quick presets, and
+                            set up your favorite quick chat phrases.</li>
+                        <li><strong>Play Together:</strong> View live player counts per room, see real-time movement via
+                            peer-to-peer connections, and interact instantly.</li>
+                    </ul>
+                    <p>
+                        <strong>Go to:</strong> <a href="whataarewe.html">Read What Are We &rarr;</a>
+                    </p>
+                </section>
+                <section class="info-box">
+                    <div class="info-box-head">
+                        <h2>Rules &amp; Fair Play</h2>
+                        <span class="info-tag">Safety</span>
+                    </div>
+                    <p>
+                        Because all rooms share public chat and lightweight peer-to-peer physics, basic respect keeps the
+                        platform fun for everyone:
+                    </p>
+                    <ul class="info-list">
+                        <li><strong>Respectful Chat:</strong> No harassment, hate speech, or flooding rooms with repeated quick-chat spam.</li>
+                        <li><strong>No Exploits:</strong> Modifying client speed, gravity, or coordinates to bypass obbies is prohibited.</li>
+                        <li><strong>Room Integrity:</strong> Do not flood PeerJS connections or abuse map glitches to block other players.</li>
+                    </ul>
+                    <p>
+                        <strong>Go to:</strong> <a href="rules.html">Community Rules &amp; Enforcement &rarr;</a>
+                    </p>
+                </section>
+                <section class="info-box">
+                    <div class="info-box-head">
+                        <h2>Engine &amp; Tech Specs</h2>
+                        <span class="info-tag">Tech</span>
+                    </div>
+                    <p>
+                        Built to run smoothly directly in modern web browsers without external launchers or plugins:
+                    </p>
+                    <ul class="info-list">
+                        <li><strong>3D Rendering:</strong> Powered by WebGL via <code>Three.js (r128)</code> with a 6-part procedural character rig.</li>
+                        <li><strong>Networking:</strong> Serverless peer-to-peer synchronization via <code>PeerJS</code> for low-latency movement and chat.</li>
+                        <li><strong>Local Persistence:</strong> Uses browser <code>localStorage</code> to save custom hex colors and anonymous session IDs.</li>
+                    </ul>
+                    <p>
+                        <strong>Go to:</strong> <a href="technical.html">Technical Architecture &amp; 3D Rig &rarr;</a>
+                    </p>
+                </section>
+                <section class="info-box">
+                    <div class="info-box-head">
+                        <h2>Current Status &amp; Roadmap</h2>
+                        <span class="info-tag">Beta</span>
+                    </div>
+                    <p>
+                        TocRooms is actively evolving through regular updates. Core multiplayer, live presence, and
+                        character customization are already live.
+                    </p>
+                    <ul class="info-list">
+                        <li><strong>Active Now:</strong> Multi-room matchmaking, live online counters, custom avatar
+                            colors, and instant browser play.</li>
+                        <li><strong>In Progress:</strong> Expanded chat system with more predefined phrases,
+                            expressions, and smoother room transitions.</li>
+                        <li><strong>Planned Next:</strong> Classic T-shirts, custom faces, character emotes, new
+                            community maps, and in-browser building tools.</li>
+                    </ul>
+                    <p>
+                        <strong>Go to:</strong> <a href="maps.html">Maps</a> | <a href="customize.html">Customize</a> |
+                        <a href="news.html">News &amp; Patch Notes</a>
+                    </p>
+                </section>
+            </div>
+        </main>
+
+        <footer>
+            <b>TOCROOMS</b>, an online building community.
+            <br>
+            <a href="../../index.html">Home</a> |
+            <a href="maps.html">Maps</a> |
+            <a href="customize.html">Customize</a> |
+            <a href="news.html">News</a> |
+            <a href="info.html">Info</a>
+        </footer>
+    </div>
+
+    <script src="../js/config/version.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script src="../js/main/presence.js"></script>
+    <script src="../js/config/search.js"></script>
+</body>
+</html>
