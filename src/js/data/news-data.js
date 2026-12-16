@@ -1,5 +1,44 @@
 const newsData = [
     {
+        date: "December 16, 2026",
+        version: "BETA 1.4",
+        title: "What’s new and what’s coming next",
+        sections: [
+            {
+                heading: "Added in this update",
+                items: [
+                    "More chat phrases",
+                    "Bug fixes",
+                    "New menu system",
+                    "New server system (the old one experiences slowness and glitches)",
+                ]
+            },
+            {
+                heading: "In development & coming next",
+                items: [
+                    "New map preview system",
+                    "HP system",
+                    "Servers (more than one server per map)",
+                    "Emotes",
+                    "More maps",
+                    "Faces (these are not PNG files they will be created using JavaScript)"
+                ]
+            },
+            {
+                heading: "For <b>BETA 1.5</b> / <b>BETA 1.6</b>",
+                items: [
+                    "Servers for all maps will support a maximum of 18 players. Each map will have 20 separate servers, each with a capacity of up to 18 players. These servers will be isolated from one another, which will help reduce lag; if a server becomes full, a new one will be created automatically, and if a server is empty, it will be deleted",
+                    "<b>HP SYSTEM</b>, each player will have a health bar",
+                    "<b>EMOTES</b>, which will allow players to express themselves through various actions and gestures",
+                    "<b>T-SHIRTS</b>: these will be PNG files, but it will take a little while for them to be added",
+                    "<b>HATS AND GLASSES</b>: the models will be in OBJ/MTL format; that’s all for now, as more will be added in the future",
+                    "<b>FACES</b>: these will not be PNG files, but rather pure code leveraging <b>THREE.js</b> meaning each face will have its own dedicated JavaScript code"
+                ]
+            }
+        ],
+        author: "Hecctor"
+    },
+    {
         date: "December 9, 2026",
         version: "BETA 1.3",
         title: "What’s new and what’s coming next",
@@ -19,7 +58,7 @@ const newsData = [
                     "New menu system",
                     "New map preview system"
                 ]
-            },
+            }
         ],
         author: "Hecctor"
     },

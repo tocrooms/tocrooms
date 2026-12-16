@@ -8,7 +8,7 @@ const mapsData = [
         playHref: "basemaps/mountain.html",
         roomCountKey: "mountain",
         releaseDate: "Nov 25, 2026",
-        updateDate: "Nov 29, 2026",
+        updateDate: "Dec 5, 2026",
         description: "A simple green flat terrain",
         authorLabel: "Hecctor"
     },
@@ -21,7 +21,7 @@ const mapsData = [
         playHref: "basemaps/obbytower.html",
         roomCountKey: "obbytower",
         releaseDate: "Nov 25, 2026",
-        updateDate: "Nov 28, 2026",
+        updateDate: "Dec 5, 2026",
         description: "A simple green flat terrain",
         authorLabel: "Hecctor"
     },
