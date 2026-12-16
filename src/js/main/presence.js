@@ -33,6 +33,7 @@
     let presencePeer = null;
     let hostConn = null;
     let reconnectTimer = null;
+    let disposed = false;
 
     function sendPresence(type = "lobby_heartbeat") {
         if (!hostConn || !hostConn.open) return;
@@ -46,8 +47,8 @@
         } catch (e) {}
     }
 
-    function scheduleReconnect(delay = 1500) {
-        if (reconnectTimer) return;
+    function scheduleReconnect(delay = 450) {
+        if (disposed || reconnectTimer) return;
         reconnectTimer = setTimeout(() => {
             reconnectTimer = null;
             connectPresence();
@@ -55,19 +56,22 @@
     }
 
     function connectPresence() {
+        if (disposed || typeof Peer === "undefined") return;
         if (reconnectTimer) {
             clearTimeout(reconnectTimer);
             reconnectTimer = null;
         }
 
-        if (presencePeer && !presencePeer.destroyed) {
-            try { presencePeer.destroy(); } catch (e) {}
-        }
-
+        const oldPeer = presencePeer;
         const peer = new Peer();
         presencePeer = peer;
 
+        if (oldPeer && !oldPeer.destroyed) {
+            try { oldPeer.destroy(); } catch (e) {}
+        }
+
         peer.on("open", () => {
+            if (disposed) return;
             const conn = peer.connect(LOBBY_HOST_ID, { reliable: true });
             hostConn = conn;
 
@@ -77,17 +81,17 @@
 
             conn.on("close", () => {
                 hostConn = null;
-                scheduleReconnect(1200);
+                scheduleReconnect(300 + Math.floor(Math.random() * 350));
             });
 
             conn.on("error", () => {
                 hostConn = null;
-                scheduleReconnect(1200);
+                scheduleReconnect(400 + Math.floor(Math.random() * 350));
             });
         });
 
         peer.on("error", () => {
-            scheduleReconnect(1500);
+            scheduleReconnect(500 + Math.floor(Math.random() * 400));
         });
     }
 
@@ -105,6 +109,15 @@
         });
 
         window.addEventListener("beforeunload", () => {
+            disposed = true;
+            if (reconnectTimer) {
+                clearTimeout(reconnectTimer);
+                reconnectTimer = null;
+            }
+            sendPresence("lobby_leave");
+            if (hostConn) {
+                try { hostConn.close(); } catch (e) {}
+            }
             if (presencePeer && !presencePeer.destroyed) {
                 try { presencePeer.destroy(); } catch (e) {}
             }

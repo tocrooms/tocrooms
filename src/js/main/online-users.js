@@ -123,9 +123,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let lobbyPeer = null;
     let isLobbyHost = false;
+    let startingLobbyHost = false;
     let hostConn = null;
     const clientConns = new Set();
     let reconnectTimer = null;
+    let disposed = false;
 
     function getRosterArray() {
         touchSelf();
@@ -212,15 +214,20 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function connectToLobbyHost() {
-        if (lobbyPeer && !lobbyPeer.destroyed) {
-            try { lobbyPeer.destroy(); } catch (e) {}
-        }
-
+        if (disposed || typeof Peer === "undefined") return;
         isLobbyHost = false;
+        startingLobbyHost = false;
+
+        const oldPeer = lobbyPeer;
         const client = new Peer();
         lobbyPeer = client;
 
+        if (oldPeer && !oldPeer.destroyed) {
+            try { oldPeer.destroy(); } catch (e) {}
+        }
+
         client.on("open", () => {
+            if (disposed) return;
             const conn = client.connect(LOBBY_HOST_ID, { reliable: true });
             hostConn = conn;
 
@@ -245,35 +252,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
             conn.on("close", () => {
                 hostConn = null;
-                scheduleLobbyInit(1200);
+                scheduleLobbyInit(250 + Math.floor(Math.random() * 350));
             });
 
             conn.on("error", () => {
                 hostConn = null;
-                scheduleLobbyInit(1200);
+                scheduleLobbyInit(350 + Math.floor(Math.random() * 350));
             });
         });
 
         client.on("error", () => {
-            scheduleLobbyInit(1500);
+            scheduleLobbyInit(450 + Math.floor(Math.random() * 450));
         });
     }
 
     function initLobby() {
+        if (disposed || startingLobbyHost || typeof Peer === "undefined") return;
         if (reconnectTimer) {
             clearTimeout(reconnectTimer);
             reconnectTimer = null;
         }
 
-        if (lobbyPeer && !lobbyPeer.destroyed) {
-            try { lobbyPeer.destroy(); } catch (e) {}
-        }
-
-        isLobbyHost = false;
+        startingLobbyHost = true;
+        const oldPeer = lobbyPeer;
         const host = new Peer(LOBBY_HOST_ID);
         lobbyPeer = host;
 
+        if (oldPeer && !oldPeer.destroyed) {
+            try { oldPeer.destroy(); } catch (e) {}
+        }
+
         host.on("open", () => {
+            startingLobbyHost = false;
+            if (disposed) return;
             isLobbyHost = true;
             touchSelf();
             renderList();
@@ -285,16 +296,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         host.on("error", (err) => {
+            startingLobbyHost = false;
+            if (disposed) return;
             if (err && err.type === "unavailable-id") {
                 connectToLobbyHost();
             } else {
-                scheduleLobbyInit(1500);
+                scheduleLobbyInit(550 + Math.floor(Math.random() * 450));
             }
         });
     }
 
-    function scheduleLobbyInit(delay = 1500) {
-        if (reconnectTimer) return;
+    function scheduleLobbyInit(delay = 600) {
+        if (disposed || reconnectTimer) return;
         reconnectTimer = setTimeout(() => {
             reconnectTimer = null;
             initLobby();
@@ -403,9 +416,20 @@ document.addEventListener("DOMContentLoaded", () => {
     initLobby();
 
     window.addEventListener("beforeunload", () => {
+        disposed = true;
         if (reconnectTimer) {
             clearTimeout(reconnectTimer);
             reconnectTimer = null;
+        }
+        if (!isLobbyHost && hostConn && hostConn.open) {
+            try {
+                hostConn.send({
+                    type: "lobby_leave",
+                    id: myPeerKey,
+                    username: getUsername(),
+                    location: getCurrentLocation()
+                });
+            } catch (e) {}
         }
         clientConns.forEach((conn) => {
             try { conn.close(); } catch (e) {}
