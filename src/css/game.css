@@ -83,3 +83,272 @@ body {
     font-weight: bold;
     background: #eef3f9;
 }
+
+.tocrooms-hud-menu-btn {
+    position: fixed;
+    top: 46px;
+    left: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #5474bd;
+    padding: 6px 12px;
+    font-size: 13px;
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 10;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.tocrooms-hud-menu-btn:hover {
+    background: #eef3f9;
+}
+
+#tocroomsEscOverlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(8px, 2vw, 24px);
+    box-sizing: border-box;
+    z-index: 9999;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+#tocroomsEscOverlay.open {
+    display: flex;
+}
+
+.tocrooms-esc-window {
+    width: min(500px, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #f8fbff;
+    border: 2px solid #5474bd;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+    color: #111;
+    box-sizing: border-box;
+}
+
+.tocrooms-esc-titlebar {
+    background: #93c3ff;
+    border-bottom: 1px solid #5474bd;
+    padding: clamp(6px, 1.2vh, 9px) clamp(10px, 2vw, 14px);
+    font-weight: bold;
+    font-size: clamp(13px, 1.8vw, 15px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.tocrooms-esc-close {
+    background: #fff;
+    border: 1px solid #5474bd;
+    font-weight: bold;
+    font-size: clamp(11px, 1.5vw, 12px);
+    cursor: pointer;
+    padding: 3px 8px;
+}
+
+.tocrooms-esc-close:hover {
+    background: #eef3f9;
+}
+
+.tocrooms-esc-tabs {
+    display: flex;
+    background: #dfeeff;
+    border-bottom: 1px solid #5474bd;
+    flex-shrink: 0;
+}
+
+.tocrooms-esc-tab {
+    flex: 1;
+    padding: clamp(7px, 1.3vh, 9px) 10px;
+    border: none;
+    border-right: 1px solid #5474bd;
+    background: transparent;
+    font-weight: bold;
+    font-size: clamp(12px, 1.6vw, 13px);
+    cursor: pointer;
+    color: #1a2b4c;
+}
+
+.tocrooms-esc-tab:last-child {
+    border-right: none;
+}
+
+.tocrooms-esc-tab.active {
+    background: #f8fbff;
+    color: #000;
+}
+
+.tocrooms-esc-body {
+    padding: clamp(10px, 2vw, 16px);
+    min-height: 160px;
+    max-height: min(62dvh, 460px);
+    overflow-y: auto;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+}
+
+.tocrooms-esc-panel {
+    display: none;
+}
+
+.tocrooms-esc-panel.active {
+    display: block;
+}
+
+.tocrooms-section-title {
+    font-size: clamp(11px, 1.4vw, 12px);
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #2b4c8c;
+    margin: 0 0 10px 0;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #c5d8f0;
+}
+
+.tocrooms-setting-row {
+    margin-bottom: clamp(10px, 1.6vh, 13px);
+    padding-bottom: clamp(8px, 1.4vh, 11px);
+    border-bottom: 1px solid #d5e2f2;
+}
+
+.tocrooms-setting-row:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+}
+
+.tocrooms-setting-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: clamp(12px, 1.6vw, 13px);
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.tocrooms-setting-desc {
+    font-size: clamp(11px, 1.4vw, 12px);
+    color: #44556b;
+    margin-top: 4px;
+}
+
+.tocrooms-setting-row input[type="range"] {
+    width: 100%;
+    height: 6px;
+    cursor: pointer;
+    margin: 0;
+}
+
+.tocrooms-setting-row input[type="checkbox"] {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.tocrooms-server-players {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border: 1px solid #b8cde8;
+    background: #fff;
+}
+
+.tocrooms-server-players li {
+    padding: 8px 12px;
+    border-bottom: 1px solid #e3ecf7;
+    font-size: clamp(12px, 1.6vw, 13px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.tocrooms-server-players.compact li {
+    padding: 5px 10px;
+    font-size: clamp(11px, 1.5vw, 12px);
+}
+
+.tocrooms-server-players li:last-child {
+    border-bottom: none;
+}
+
+.tocrooms-badge-you {
+    background: #93c3ff;
+    border: 1px solid #5474bd;
+    padding: 2px 7px;
+    font-size: 11px;
+    font-weight: bold;
+    flex-shrink: 0;
+}
+
+.tocrooms-esc-footer {
+    padding: clamp(8px, 1.5vh, 11px) clamp(10px, 2vw, 16px);
+    background: #eef3f9;
+    border-top: 1px solid #5474bd;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.tocrooms-footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tocrooms-btn {
+    padding: 6px 12px;
+    border: 1px solid #5474bd;
+    background: #fff;
+    font-weight: bold;
+    font-size: clamp(11px, 1.5vw, 12px);
+    cursor: pointer;
+    text-decoration: none;
+    color: #111;
+}
+
+.tocrooms-btn:hover {
+    background: #dfeeff;
+}
+
+.tocrooms-btn-reset {
+    color: #1a2b4c;
+}
+
+.tocrooms-btn-danger {
+    color: #b00020;
+}
+
+@media (max-width: 520px) {
+    .tocrooms-esc-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .tocrooms-footer-right {
+        justify-content: space-between;
+    }
+    .tocrooms-footer-right .tocrooms-btn {
+        flex: 1;
+        text-align: center;
+    }
+}
+
+@media (max-height: 520px) {
+    .tocrooms-esc-body {
+        max-height: 52dvh;
+        min-height: 110px;
+    }
+}
