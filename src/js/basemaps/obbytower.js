@@ -1,4 +1,4 @@
-function createObbyTowerMap(scene, variant = 1) {
+function createObbyTowerMap(scene, variant = 1, timeProgress = 0) {
     const group = new THREE.Group();
     const towerRadius = 24;
     const wallSegments = 16;
@@ -153,7 +153,6 @@ function createObbyTowerMap(scene, variant = 1) {
         addRotating(0, 99, 0, 16, 1, 3, 1.9);
         addMoving(0, 106, -11, 6, 1, 6, 9, 0, 0, 2.4, 3.6);
         addStatic(0, 115, 0, 14, 1.5, 14, true);
-
     } else if (variant === 2) {
         addMoving(-13, 4, 0, 7, 1, 7, 0, 0, 9, 2.0, 0);
         addStatic(0, 9, -13, 7, 1, 7);
@@ -176,7 +175,6 @@ function createObbyTowerMap(scene, variant = 1) {
         addMoving(0, 98, -12, 6, 1, 6, 0, 3.5, 6, 2.4, Math.PI);
         addRotating(0, 106, 0, 16, 1, 3, 2.2);
         addStatic(0, 115, 0, 14, 1.5, 14, true);
-
     } else {
         addStatic(0, 5, -11, 7, 1, 7);
         addMoving(11, 11, 0, 6, 1, 6, 0, 4.5, 0, 2.4, 0);
@@ -202,7 +200,7 @@ function createObbyTowerMap(scene, variant = 1) {
 
     scene.add(group);
 
-    return {
+    const mapApi = {
         towerRadius,
         platforms,
         killObjects,
@@ -221,9 +219,13 @@ function createObbyTowerMap(scene, variant = 1) {
                 }
             });
         },
-        update(elapsedSeconds) {
+        update(elapsedSeconds, progress = 0) {
+            const clampedProgress = Math.max(0, Math.min(1, progress));
+            const speedScale = 1 + clampedProgress * 0.35;
+            const rangeScale = 1 + clampedProgress * 0.15;
+
             rotatingPlatforms.forEach((p) => {
-                p.mesh.rotation.y = elapsedSeconds * p.angularSpeed;
+                p.mesh.rotation.y = elapsedSeconds * p.angularSpeed * speedScale;
                 p.mesh.updateMatrixWorld();
                 p.box.setFromObject(p.mesh);
                 p.topY = p.mesh.position.y + p.mesh.geometry.parameters.height / 2;
@@ -234,10 +236,10 @@ function createObbyTowerMap(scene, variant = 1) {
                 const oldY = p.mesh.position.y;
                 const oldZ = p.mesh.position.z;
 
-                const t = elapsedSeconds * p.speed + p.phase;
-                p.mesh.position.x = p.baseX + Math.sin(t) * p.rangeX;
-                p.mesh.position.y = p.baseY + Math.sin(t) * p.rangeY;
-                p.mesh.position.z = p.baseZ + Math.cos(t) * p.rangeZ;
+                const t = elapsedSeconds * p.speed * speedScale + p.phase;
+                p.mesh.position.x = p.baseX + Math.sin(t) * p.rangeX * rangeScale;
+                p.mesh.position.y = p.baseY + Math.sin(t) * p.rangeY * rangeScale;
+                p.mesh.position.z = p.baseZ + Math.cos(t) * p.rangeZ * rangeScale;
 
                 p.deltaX = p.mesh.position.x - oldX;
                 p.deltaY = p.mesh.position.y - oldY;
@@ -249,6 +251,9 @@ function createObbyTowerMap(scene, variant = 1) {
             });
         }
     };
+
+    mapApi.update(0, timeProgress);
+    return mapApi;
 }
 
 const STORAGE_KEY = "tocrooms_obbytower_data";
@@ -337,10 +342,10 @@ dirLight.position.set(20, 150, 20);
 scene.add(dirLight);
 
 const RESET_MS = 3 * 60 * 1000;
-let cycleStartEpoch = Date.now();
+let cycleStartEpoch = Math.floor(Date.now() / RESET_MS) * RESET_MS;
 let nextReset = cycleStartEpoch + RESET_MS;
-let currentVariant = 1;
-let obbyMap = createObbyTowerMap(scene, currentVariant);
+let currentVariant = (Math.floor(cycleStartEpoch / RESET_MS) % 3) + 1;
+let obbyMap = createObbyTowerMap(scene, currentVariant, 0);
 
 const player = createPlayer(scene);
 
@@ -355,6 +360,18 @@ const cameraController = createCameraController(camera);
 let winLock = false;
 let activePlatform = null;
 
+function getCycleProgress() {
+    const elapsed = Math.max(0, Date.now() - cycleStartEpoch);
+    return Math.min(1, elapsed / RESET_MS);
+}
+
+function applyTowerAdaptation() {
+    const progress = getCycleProgress();
+    const baseBg = new THREE.Color(0x0b0f19);
+    const lateBg = new THREE.Color(0x1f1235);
+    scene.background.copy(baseBg).lerp(lateBg, progress * 0.7);
+}
+
 function respawnPlayer() {
     if (!player || !player.mesh) return;
     activePlatform = null;
@@ -364,18 +381,19 @@ function respawnPlayer() {
 }
 
 function applyVariant(newVar, newCycleStartEpoch) {
-    if (typeof newCycleStartEpoch === "number" && !Number.isNaN(newCycleStartEpoch)) {
+    if (typeof newCycleStartEpoch === "number") {
         cycleStartEpoch = newCycleStartEpoch;
+        nextReset = cycleStartEpoch + RESET_MS;
     }
-    if (typeof newVar === "number" && [1, 2, 3].includes(newVar) && newVar !== currentVariant) {
+
+    if (typeof newVar === "number" && newVar !== currentVariant) {
         scene.remove(obbyMap.group);
         if (typeof obbyMap.dispose === "function") obbyMap.dispose();
         currentVariant = newVar;
-        obbyMap = createObbyTowerMap(scene, currentVariant);
+        obbyMap = createObbyTowerMap(scene, currentVariant, getCycleProgress());
         activePlatform = null;
-        const elapsedSeconds = Math.max(0, (Date.now() - cycleStartEpoch) / 1000);
-        obbyMap.update(elapsedSeconds);
     }
+    applyTowerAdaptation();
 }
 
 let multiplayer = null;
@@ -393,50 +411,57 @@ function broadcastFullMapState(forceResetPlayers = false) {
 function handleMapSync(data) {
     if (!data) return;
 
-    if (typeof data.nextReset === "number" && data.nextReset > Date.now() - RESET_MS) {
+    if (typeof data.cycleStartEpoch === "number") {
+        cycleStartEpoch = data.cycleStartEpoch;
+        nextReset = cycleStartEpoch + RESET_MS;
+    } else if (typeof data.nextReset === "number") {
         nextReset = data.nextReset;
     }
 
     if (typeof data.variant === "number") {
-        applyVariant(data.variant, data.cycleStartEpoch);
-    } else if (typeof data.cycleStartEpoch === "number") {
-        cycleStartEpoch = data.cycleStartEpoch;
+        applyVariant(data.variant, cycleStartEpoch);
     }
-
-    updateHud();
 
     if (data.forceResetPlayers) {
         respawnPlayer();
     }
+
+    applyTowerAdaptation();
+    updateHud();
 }
 
-multiplayer = createMultiplayer(
-    scene,
-    player,
-    updatePlayerListUI,
-    "obbytower",
-    handleMapSync,
-    () => {
+multiplayer = createMultiplayer(scene, player, updatePlayerListUI, "obbytower", handleMapSync);
+
+window.addEventListener("tocrooms:request-map-sync", () => {
+    if (multiplayer && typeof multiplayer.isHost === "function" && multiplayer.isHost()) {
+        broadcastFullMapState(false);
+    }
+});
+
+window.addEventListener("tocrooms:host-promoted", (ev) => {
+    if (ev && ev.detail && ev.detail.roomId === "obbytower") {
+        broadcastFullMapState(false);
+    }
+});
+
+function syncCycleToClock() {
+    const now = Date.now();
+    if (now >= nextReset) {
+        const completedCycles = Math.floor((now - cycleStartEpoch) / RESET_MS) + 1;
+        cycleStartEpoch = cycleStartEpoch + completedCycles * RESET_MS;
+        nextReset = cycleStartEpoch + RESET_MS;
+        const nextVar = (Math.floor(cycleStartEpoch / RESET_MS) % 3) + 1;
+
+        applyVariant(nextVar, cycleStartEpoch);
+
         if (multiplayer && typeof multiplayer.isHost === "function" && multiplayer.isHost()) {
-            broadcastFullMapState(false);
+            respawnPlayer();
+            broadcastFullMapState(true);
+        } else if (multiplayer && typeof multiplayer.requestMapState === "function") {
+            multiplayer.requestMapState();
         }
     }
-);
-
-function resetCycle() {
-    if (!multiplayer || typeof multiplayer.isHost !== "function" || !multiplayer.isHost()) return;
-    cycleStartEpoch = Date.now();
-    nextReset = cycleStartEpoch + RESET_MS;
-
-    let nextVar;
-    do {
-        nextVar = Math.floor(Math.random() * 3) + 1;
-    } while (nextVar === currentVariant);
-
-    applyVariant(nextVar, cycleStartEpoch);
-    respawnPlayer();
-    broadcastFullMapState(true);
-    updateHud();
+    applyTowerAdaptation();
 }
 
 function updateHud() {
@@ -447,10 +472,7 @@ function updateHud() {
 }
 
 setInterval(() => {
-    const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
-    if (isHostNow && Date.now() >= nextReset) {
-        resetCycle();
-    }
+    syncCycleToClock();
     updateHud();
 }, 250);
 updateHud();
@@ -518,14 +540,13 @@ let lastMapBroadcast = 0;
 function animate() {
     requestAnimationFrame(animate);
 
+    syncCycleToClock();
+
     const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
-
-    if (isHostNow && Date.now() >= nextReset) {
-        resetCycle();
-    }
-
     const elapsedSeconds = Math.max(0, (Date.now() - cycleStartEpoch) / 1000);
-    obbyMap.update(elapsedSeconds);
+    const progress = getCycleProgress();
+
+    obbyMap.update(elapsedSeconds, progress);
 
     if (activePlatform) {
         if (activePlatform.isEnd) {

@@ -192,10 +192,13 @@ function createLavaMountainMap(scene) {
     const coverTopGeo = new THREE.BoxGeometry(coverW + 0.9, 0.9, coverD + 0.7);
     const coverSideGeo = new THREE.BoxGeometry(0.8, coverH, coverD + 0.3);
 
-    // NÃO dar dispose em coverGeo / coverTopGeo / coverSideGeo pois são compartilhadas entre todas as paredes
     function clearCoverWalls() {
         for (let i = 0; i < coverWalls.length; i++) {
             group.remove(coverWalls[i].group);
+            coverWalls[i].bodyMesh.geometry.dispose();
+            coverWalls[i].topMesh.geometry.dispose();
+            coverWalls[i].leftTrim.geometry.dispose();
+            coverWalls[i].rightTrim.geometry.dispose();
         }
         coverWalls.length = 0;
     }
@@ -205,7 +208,6 @@ function createLavaMountainMap(scene) {
         if (!Array.isArray(layoutList)) return;
 
         layoutList.forEach((item) => {
-            const baseY = typeof item.baseY === "number" ? item.baseY : getSurfaceY(item.z);
             const wallGroup = new THREE.Group();
             const bodyMesh = new THREE.Mesh(coverGeo, coverMat);
             bodyMesh.position.set(0, coverH / 2, 0);
@@ -223,13 +225,13 @@ function createLavaMountainMap(scene) {
             rightTrim.position.set(coverW / 2 - 0.2, coverH / 2, 0);
             wallGroup.add(rightTrim);
 
-            wallGroup.position.set(item.x, baseY, item.z);
+            wallGroup.position.set(item.x, item.baseY, item.z);
             group.add(wallGroup);
 
             coverWalls.push({
                 x: item.x,
                 z: item.z,
-                baseY,
+                baseY: item.baseY,
                 halfW: coverW / 2,
                 halfD: coverD / 2,
                 height: coverH + 0.9,
@@ -242,7 +244,13 @@ function createLavaMountainMap(scene) {
         });
     }
 
-    function generateCoverLayout() {
+    function generateCoverLayout(seed = 1001) {
+        let s = (Number(seed) % 2147483647) || 123456;
+        function rand() {
+            s = (s * 16807) % 2147483647;
+            return (s - 1) / 2147483646;
+        }
+
         const spots = [
             0.08, 0.15, 0.22, 0.29, 0.36, 0.43,
             0.50, 0.57, 0.64, 0.71, 0.78, 0.85, 0.91
@@ -251,10 +259,10 @@ function createLavaMountainMap(scene) {
         const layout = [];
 
         spots.forEach((baseP, idx) => {
-            const p = Math.max(0.06, Math.min(0.94, baseP + (Math.random() - 0.5) * 0.025));
+            const p = Math.max(0.06, Math.min(0.94, baseP + (rand() - 0.5) * 0.025));
             const z = rampStartZ - p * rampHorizontalLength;
             const y = getSurfaceY(z);
-            const x = lanes[(idx + Math.floor(Math.random() * lanes.length)) % lanes.length];
+            const x = lanes[(idx + Math.floor(rand() * lanes.length)) % lanes.length];
             layout.push({ x, z, baseY: y });
         });
 
@@ -262,24 +270,21 @@ function createLavaMountainMap(scene) {
         return layout;
     }
 
-    const initialLayout = generateCoverLayout();
+    const initialLayout = generateCoverLayout(1001);
     scene.add(group);
 
     const balls = [];
     let nextBallId = 1;
-    let spawnTimer = 0;
-    const spawnInterval = 24;
+    let spawnAccumulator = 0;
+    const spawnIntervalSeconds = 0.4;
     const maxBalls = 68;
     const spawnSafeZ = rampStartZ - 3;
-    const ballLifetimeMs = 20 * 1000;
+    const ballLifetimeSeconds = 20;
 
     function removeBallAt(index) {
         const b = balls[index];
         scene.remove(b.mesh);
-        if (b.mesh.geometry) b.mesh.geometry.dispose();
-        b.mesh.children.forEach((child) => {
-            if (child.geometry) child.geometry.dispose();
-        });
+        b.mesh.geometry.dispose();
         balls.splice(index, 1);
     }
 
@@ -304,7 +309,7 @@ function createLavaMountainMap(scene) {
             id: nextBallId++,
             mesh,
             radius,
-            spawnedAt: Date.now(),
+            age: 0,
             vel: new THREE.Vector3((Math.random() - 0.5) * 0.18, 0, 0.56 + Math.random() * 0.30),
             targetPos: new THREE.Vector3(x, y, z)
         });
@@ -342,7 +347,7 @@ function createLavaMountainMap(scene) {
                     id: snap.id,
                     mesh,
                     radius: snap.radius,
-                    spawnedAt: Date.now(),
+                    age: 0,
                     vel: new THREE.Vector3(snap.vx || 0, snap.vy || 0, snap.vz || 0),
                     targetPos: new THREE.Vector3(snap.x, snap.y, snap.z)
                 };
@@ -366,17 +371,18 @@ function createLavaMountainMap(scene) {
         }
     }
 
-    function updateAsHost(playerPos, onHit) {
-        const now = Date.now();
+    function updateAsHost(playerPos, onHit, dt = 1 / 60, difficultyScale = 1) {
+        const stepScale = dt * 60;
         for (let i = balls.length - 1; i >= 0; i--) {
-            if (now - balls[i].spawnedAt >= ballLifetimeMs) {
+            balls[i].age += dt;
+            if (balls[i].age >= ballLifetimeSeconds) {
                 removeBallAt(i);
             }
         }
 
-        spawnTimer++;
-        if (spawnTimer >= spawnInterval) {
-            spawnTimer = 0;
+        spawnAccumulator += dt * difficultyScale;
+        if (spawnAccumulator >= spawnIntervalSeconds) {
+            spawnAccumulator = 0;
             spawnBallAuthoritative();
             spawnBallAuthoritative();
             spawnBallAuthoritative();
@@ -387,9 +393,11 @@ function createLavaMountainMap(scene) {
 
         for (let i = balls.length - 1; i >= 0; i--) {
             const b = balls[i];
-            b.vel.y -= 0.036;
-            b.vel.z += Math.sin(slopeAngle) * 0.048;
-            b.mesh.position.add(b.vel);
+            b.vel.y -= 0.036 * stepScale;
+            b.vel.z += Math.sin(slopeAngle) * 0.048 * difficultyScale * stepScale;
+            b.mesh.position.x += b.vel.x * stepScale;
+            b.mesh.position.y += b.vel.y * stepScale;
+            b.mesh.position.z += b.vel.z * stepScale;
 
             if (b.mesh.position.x - b.radius < -halfW) {
                 b.mesh.position.x = -halfW + b.radius;
@@ -420,8 +428,8 @@ function createLavaMountainMap(scene) {
             if (floorY > -500 && b.mesh.position.y - b.radius <= floorY) {
                 b.mesh.position.y = floorY + b.radius;
                 b.vel.y = b.vel.y < -0.18 ? -b.vel.y * 0.45 : 0;
-                b.vel.z = Math.min(b.vel.z * 0.996, 3.0);
-                b.vel.x *= 0.985;
+                b.vel.z = Math.min(b.vel.z * Math.pow(0.996, stepScale), 3.0 * difficultyScale);
+                b.vel.x *= Math.pow(0.985, stepScale);
             }
 
             if (b.mesh.position.z - b.radius >= spawnSafeZ || b.mesh.position.y < -30) {
@@ -432,10 +440,11 @@ function createLavaMountainMap(scene) {
         checkPlayerHit(playerPos, onHit);
     }
 
-    function updateAsClient(playerPos, onHit) {
+    function updateAsClient(playerPos, onHit, dt = 1 / 60) {
+        const blend = 1 - Math.exp(-14 * dt);
         for (let i = 0; i < balls.length; i++) {
             const b = balls[i];
-            b.mesh.position.lerp(b.targetPos, 0.35);
+            b.mesh.position.lerp(b.targetPos, blend);
         }
         checkPlayerHit(playerPos, onHit);
     }
@@ -554,10 +563,27 @@ if (player && player.mesh) {
 const cameraController = createCameraController(camera);
 
 const RESET_MS = 3 * 60 * 1000;
-let nextReset = Date.now() + RESET_MS;
-let currentLayout = lavaMap.initialLayout;
+let cycleStartEpoch = Math.floor(Date.now() / RESET_MS) * RESET_MS;
+let nextReset = cycleStartEpoch + RESET_MS;
+let layoutSeed = ((Math.floor(cycleStartEpoch / RESET_MS) * 7919) % 899000) + 1000;
+let currentLayout = lavaMap.generateCoverLayout(layoutSeed);
 let winLock = false;
 let lastBallBroadcast = 0;
+let lastFrameTime = performance.now();
+
+function getDifficultyScale() {
+    const elapsed = Math.max(0, Date.now() - cycleStartEpoch);
+    const progress = Math.min(1, elapsed / RESET_MS);
+    return 1 + progress * 0.45;
+}
+
+function applyEnvironmentAdaptation() {
+    const elapsed = Math.max(0, Date.now() - cycleStartEpoch);
+    const progress = Math.min(1, elapsed / RESET_MS);
+    const dayColor = new THREE.Color(0x63b3ed);
+    const duskColor = new THREE.Color(0xd97742);
+    scene.background.copy(dayColor).lerp(duskColor, progress * 0.65);
+}
 
 function respawnPlayer() {
     if (!player || !player.mesh) return;
@@ -571,7 +597,9 @@ let multiplayer = null;
 function broadcastFullMapState(forceResetPlayers = false) {
     if (!multiplayer || typeof multiplayer.sendMapSync !== "function") return;
     multiplayer.sendMapSync({
+        cycleStartEpoch,
         nextReset,
+        layoutSeed,
         coverLayout: currentLayout,
         balls: lavaMap.getBallsSnapshot(),
         forceResetPlayers
@@ -581,12 +609,20 @@ function broadcastFullMapState(forceResetPlayers = false) {
 function handleMapSync(data) {
     if (!data) return;
 
-    if (typeof data.nextReset === "number" && data.nextReset > Date.now() - RESET_MS) {
-        nextReset = data.nextReset;
-        updateHud();
+    if (typeof data.cycleStartEpoch === "number") {
+        cycleStartEpoch = data.cycleStartEpoch;
     }
 
-    if (Array.isArray(data.coverLayout)) {
+    if (typeof data.nextReset === "number") {
+        nextReset = data.nextReset;
+    } else if (typeof data.cycleStartEpoch === "number") {
+        nextReset = cycleStartEpoch + RESET_MS;
+    }
+
+    if (typeof data.layoutSeed === "number" && data.layoutSeed !== layoutSeed) {
+        layoutSeed = data.layoutSeed;
+        currentLayout = lavaMap.generateCoverLayout(layoutSeed);
+    } else if (Array.isArray(data.coverLayout)) {
         currentLayout = data.coverLayout;
         lavaMap.applyCoverWalls(currentLayout);
     }
@@ -598,28 +634,42 @@ function handleMapSync(data) {
     if (data.forceResetPlayers) {
         respawnPlayer();
     }
+
+    applyEnvironmentAdaptation();
+    updateHud();
 }
 
-multiplayer = createMultiplayer(
-    scene,
-    player,
-    updatePlayerListUI,
-    "mountain",
-    handleMapSync,
-    () => {
+multiplayer = createMultiplayer(scene, player, updatePlayerListUI, "mountain", handleMapSync);
+
+window.addEventListener("tocrooms:request-map-sync", () => {
+    if (multiplayer && typeof multiplayer.isHost === "function" && multiplayer.isHost()) {
+        broadcastFullMapState(false);
+    }
+});
+
+window.addEventListener("tocrooms:host-promoted", (ev) => {
+    if (ev && ev.detail && ev.detail.roomId === "mountain") {
+        broadcastFullMapState(false);
+    }
+});
+
+function syncCycleToClock() {
+    const now = Date.now();
+    if (now >= nextReset) {
+        const completedCycles = Math.floor((now - cycleStartEpoch) / RESET_MS) + 1;
+        cycleStartEpoch = cycleStartEpoch + completedCycles * RESET_MS;
+        nextReset = cycleStartEpoch + RESET_MS;
+        layoutSeed = ((Math.floor(cycleStartEpoch / RESET_MS) * 7919) % 899000) + 1000;
+        currentLayout = lavaMap.generateCoverLayout(layoutSeed);
+
         if (multiplayer && typeof multiplayer.isHost === "function" && multiplayer.isHost()) {
-            broadcastFullMapState(false);
+            respawnPlayer();
+            broadcastFullMapState(true);
+        } else if (multiplayer && typeof multiplayer.requestMapState === "function") {
+            multiplayer.requestMapState();
         }
     }
-);
-
-function resetCycle() {
-    if (!multiplayer || typeof multiplayer.isHost !== "function" || !multiplayer.isHost()) return;
-    nextReset = Date.now() + RESET_MS;
-    currentLayout = lavaMap.generateCoverLayout();
-    respawnPlayer();
-    broadcastFullMapState(true);
-    updateHud();
+    applyEnvironmentAdaptation();
 }
 
 function updateHud() {
@@ -630,10 +680,7 @@ function updateHud() {
 }
 
 setInterval(() => {
-    const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
-    if (isHostNow && Date.now() >= nextReset) {
-        resetCycle();
-    }
+    syncCycleToClock();
     updateHud();
 }, 250);
 updateHud();
@@ -693,22 +740,24 @@ function checkCollisions(pos, velocityY = 0) {
 function animate() {
     requestAnimationFrame(animate);
 
-    const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
+    const nowPerf = performance.now();
+    const dt = Math.min(0.05, Math.max(0.001, (nowPerf - lastFrameTime) / 1000));
+    lastFrameTime = nowPerf;
 
-    if (isHostNow && Date.now() >= nextReset) {
-        resetCycle();
-    }
+    syncCycleToClock();
+
+    const isHostNow = multiplayer && typeof multiplayer.isHost === "function" ? multiplayer.isHost() : true;
+    const difficultyScale = getDifficultyScale();
 
     if (player && player.mesh) {
         if (isHostNow) {
-            lavaMap.updateAsHost(player.mesh.position, respawnPlayer);
-            const now = performance.now();
-            if (now - lastBallBroadcast >= 120) {
-                lastBallBroadcast = now;
+            lavaMap.updateAsHost(player.mesh.position, respawnPlayer, dt, difficultyScale);
+            if (nowPerf - lastBallBroadcast >= 80) {
+                lastBallBroadcast = nowPerf;
                 broadcastFullMapState(false);
             }
         } else {
-            lavaMap.updateAsClient(player.mesh.position, respawnPlayer);
+            lavaMap.updateAsClient(player.mesh.position, respawnPlayer, dt);
         }
 
         player.update(cameraController.getYaw(), checkCollisions);
