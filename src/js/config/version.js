@@ -1,4 +1,4 @@
-window.TOCROOMS_VERSION = "BETA 1.3";
+window.TOCROOMS_VERSION = "BETA 1.4";
 
 function applyTocRoomsVersion() {
     const version = window.TOCROOMS_VERSION || "";

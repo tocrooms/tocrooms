@@ -6,6 +6,22 @@ function createCameraController(camera, colliders = []) {
     let prevMouseY = 0;
     let camDist = 11;
 
+    const SENS_KEY = "tocrooms_camera_sensitivity";
+    let sensitivity = 1.0;
+
+    try {
+        const savedSens = parseFloat(localStorage.getItem(SENS_KEY));
+        if (Number.isFinite(savedSens) && savedSens >= 0.1 && savedSens <= 3.0) {
+            sensitivity = savedSens;
+        }
+    } catch (e) {}
+
+    window.addEventListener("tocrooms:camera-sensitivity", (e) => {
+        if (e && e.detail && typeof e.detail.sensitivity === "number") {
+            sensitivity = e.detail.sensitivity;
+        }
+    });
+
     const minDist = 3.0;
     const maxDist = 36;
     const minPitch = -0.85;
@@ -40,8 +56,8 @@ function createCameraController(camera, colliders = []) {
         prevMouseX = e.clientX;
         prevMouseY = e.clientY;
 
-        cameraYaw -= deltaX * 0.007;
-        cameraPitch = Math.max(minPitch, Math.min(maxPitch, cameraPitch + deltaY * 0.007));
+        cameraYaw -= deltaX * 0.007 * sensitivity;
+        cameraPitch = Math.max(minPitch, Math.min(maxPitch, cameraPitch + deltaY * 0.007 * sensitivity));
     });
 
     window.addEventListener(
