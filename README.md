@@ -18,6 +18,14 @@ TocRooms is currently quite basic; we intend to add features such as:
 - T-shirts
 - Hats and glasses
 
+---
+
+How it works:
+
+Pressing the '**C**' key opens a chat with pre-defined phrases, allowing users to communicate with one another.
+Use the classic **WASD** keys to move your character, and the **SPACE** bar to jump.
+To customize your character, simply go to the '**Customize**' page, where you can select specific colors or choose from existing presets.
+
 There is still a lot that will change or be added.
 
 I hope you enjoy testing and playing it!
